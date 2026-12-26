@@ -36,7 +36,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (unique manifest IDs verified; live Noctalia/Zenity behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`, pending.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (unique manifest IDs verified; live Noctalia/Zenity behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`, `1a8dcd0`.
 
 ## Log
 ### L1 — Original request
@@ -113,3 +113,6 @@ Reproduced from the manifest: the panel and widget both declare entry ID `folder
 
 ### L23 — Unique entry ID correction and verification
 Renamed the widget entry to `folder-manager-widget` and added a manifest test requiring unique IDs across service, panel, widget, and shortcut entries. The new assertion failed before the fix and passed afterward. Independent verifier confirmed the widget still targets `s74rk1113r/media-watcher:folder-manager`; independent and parent `tests/run.sh` runs passed. Only live Noctalia GUI behavior remains unverified.
+
+### L24 — Duplicate ID fix commit
+Committed the unique widget entry ID and regression assertion as `1a8dcd0` (`fix(noctalia): use a unique folder widget id`).
