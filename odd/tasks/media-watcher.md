@@ -26,7 +26,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
-- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commits: `9d1193c`, correction pending.
+- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commits: `9d1193c`, `4cd794b`.
 
 ## Log
 ### L1 — Original request
