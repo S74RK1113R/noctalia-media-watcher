@@ -1,8 +1,8 @@
-id = "local/media-watcher"
+id = "s74rk1113r/media-watcher"
 name = "Media Watcher"
 version = "0.1.0"
 plugin_api = 54
-author = "Local"
+author = "s74rk1113r"
 license = "MIT"
 description = "Shows the last recorded episode when opening a configured series folder in Luciole."
 tags = ["media", "notifications"]

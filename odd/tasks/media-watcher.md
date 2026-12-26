@@ -19,14 +19,15 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Keep the user-managed configuration separate from mutable state.
 
 ### S3 — Installation, removal, and guidance
-- Provide an installation path for the Noctalia plugin and VLC Lua integration.
-- Provide `uninstall.sh` that removes only this project's installed components, does not remove media, and preserves configuration and state by default.
-- Document setup, compatibility assumptions, operation, and uninstall behavior.
+- Package the Noctalia plugin so it can be added from Noctalia Settings → Plugins as a private Git source and enabled in the plugin list.
+- Keep installation of the VLC Lua integration separate from Noctalia's plugin-source management.
+- Provide `uninstall.sh` that removes only this project's installed VLC files, does not remove media, preserves configuration/history, and does not remove a plugin managed by Noctalia's source manager.
+- Document setup, compatibility assumptions, operation, and uninstall behavior for both Noctalia's source manager and VLC.
 
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
-- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commits: `9d1193c`, `4cd794b`.
+- T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: pending.
 
 ## Log
 ### L1 — Original request
@@ -58,3 +59,12 @@ Added guarded install/uninstall scripts, setup/compatibility/state documentation
 
 ### L10 — T3 security correction and independent recheck
 Independent verification found that a symlink at the plugin `translations` child path let install/uninstall mutate an outside target. Added install/uninstall checks rejecting symlinked plugin translations and VLC modules directories, plus a regression test proving the outside sentinel is preserved. The full suite and focused install test pass; independent recheck confirmed both commands exit nonzero and the sentinel hash remains unchanged.
+
+### L11 — User-approved Noctalia source-manager integration
+“Vale ajústalo”
+
+### L12 — Source packaging implementation
+Moved the plugin into the source-repository `media-watcher/` folder, added root `catalog.toml`, and changed the plugin ID to `s74rk1113r/media-watcher` to match the owner namespace from the repository's local GitHub origin. `install.sh` now owns only VLC and shared config initialization; `uninstall.sh` leaves Noctalia-managed plugin files alone. Updated docs and isolated tests. `tests/run.sh` passes.
+
+### L13 — Independent source-packaging verification
+Independent verification found no local packaging or ownership blocker: catalog/manifest identity and API agree, and isolated install/uninstall probes preserve Noctalia-owned files, user VLC files, config, and history. S1/S2 local tests passed. Fetching the private Git source and enabling it in the live Noctalia session were not tested; a local Path source is documented for exercising this checkout.

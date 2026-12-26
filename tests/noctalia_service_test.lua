@@ -1,5 +1,5 @@
 package.preload["./media_watcher_logic.luau"] = function()
-    return dofile("noctalia/media_watcher_logic.luau")
+    return dofile("media-watcher/media_watcher_logic.luau")
 end
 
 local config = { folders = {
@@ -76,7 +76,7 @@ noctalia = {
     },
 }
 
-dofile("noctalia/service.luau")
+dofile("media-watcher/service.luau")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "configuration is exported")
 assert(type(subscriber) == "function", "Hyprland event callback is registered")
 

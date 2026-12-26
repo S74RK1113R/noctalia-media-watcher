@@ -4,19 +4,31 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
 ## Quick setup
 
-1. From this repository, run:
+1. From this repository, install the VLC interface and initialize the shared JSON files:
 
    ```sh
    ./install.sh
    ```
 
-   The installer places the Noctalia plugin and VLC Lua interface in the user data directory. It creates the config and state JSON files only when they do not already exist.
+   This installs the VLC Lua interface and creates the config and state JSON files only when they do not already exist. Noctalia's source manager installs and updates the Noctalia plugin separately.
 
-2. Enable the plugin in **Noctalia → Settings → Plugins**, or run:
+2. In **Noctalia → Settings → Plugins → Sources**, choose **Add source** and select one source type:
 
    ```sh
-   noctalia msg plugins enable local/media-watcher
+   # Use this for the current local checkout (including an unmerged feature branch):
+   noctalia msg plugins source add media-watcher-dev path "$HOME/Proyectos/noctalia-media-watcher"
+
+   # Or use the private Git repository:
+   noctalia msg plugins source add media-watcher git "YOUR_REPOSITORY_URL"
    ```
+
+   Then enable **Media Watcher** in the plugin list, or run:
+
+   ```sh
+   noctalia msg plugins enable s74rk1113r/media-watcher
+   ```
+
+   Replace `YOUR_REPOSITORY_URL` with the private repository URL. Noctalia's documented Git source accepts a repository location but does not document a branch/ref setting; use the path source to test this checkout before its catalog is on the revision Noctalia fetches. Git source operations are non-interactive, so configure a working SSH or Git credential helper first.
 
 3. Open the plugin settings and add the **absolute paths** of the series folders. Their final folder names must be unique. The plugin exports the list to `media-watcher.conf`.
 
@@ -34,6 +46,8 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 | --- | --- | --- |
 | `~/.config/noctalia-media-watcher/media-watcher.conf` | Noctalia plugin | JSON object with the configured folder paths |
 | `~/.config/noctalia-media-watcher/media-watcher-state.json` | VLC Lua interface | JSON object keyed by full folder path; each value contains `last_chapter` |
+
+The Noctalia source repository is indexed by `catalog.toml`; its `media-watcher/` plugin directory matches the `s74rk1113r/media-watcher` plugin ID. Noctalia handles source discovery, plugin activation, and updates. A path source reads this checkout without Git operations; a Git source fetches the repository. `install.sh` does not copy a second local Noctalia plugin.
 
 Example configuration:
 
@@ -70,13 +84,13 @@ The plugin settings are the supported way to edit the folder list; `media-watche
 
 ## Uninstall
 
-Disable `local/media-watcher` in Noctalia first, then run:
+Run:
 
 ```sh
 ./uninstall.sh
 ```
 
-The uninstaller removes only the plugin files and VLC interface files managed by this project. It leaves unrelated files in those directories and preserves `media-watcher.conf` and `media-watcher-state.json`. If the ownership marker is missing or invalid, it refuses to remove the corresponding component.
+The uninstaller removes only the VLC interface files managed by this project. It preserves `media-watcher.conf` and `media-watcher-state.json` and does not remove the Noctalia plugin or its source. Disable or remove the plugin through **Noctalia → Settings → Plugins** when you no longer want it.
 
 ## Checks
 

@@ -11,20 +11,29 @@ cd "$repo_root"
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua
-luac -p noctalia/media_watcher_logic.luau noctalia/service.luau
+luac -p media-watcher/media_watcher_logic.luau media-watcher/service.luau
 luac -p vlc/media_watcher_state.lua vlc/media_watcher.lua
 python3 - <<'PY'
 import json
 import tomllib
 
-with open("noctalia/plugin.toml", "rb") as file:
+with open("media-watcher/plugin.toml", "rb") as file:
     manifest = tomllib.load(file)
+with open("catalog.toml", "rb") as file:
+    catalog = tomllib.load(file)
+plugin = catalog["plugin"][0]
+assert manifest["id"] == "s74rk1113r/media-watcher"
+assert manifest["author"] == "s74rk1113r"
+assert plugin["id"] == manifest["id"]
+assert plugin["version"] == manifest["version"]
+assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
 assert manifest["setting"][0]["type"] == "string_list"
-with open("noctalia/translations/en.json", encoding="utf-8") as file:
+assert __import__("os").path.isdir("media-watcher")
+with open("media-watcher/translations/en.json", encoding="utf-8") as file:
     json.load(file)
-print("manifest and translation checks passed")
+print("Noctalia source catalog and manifest checks passed")
 PY
 
 mkdir -p "$scratch/interface/config"

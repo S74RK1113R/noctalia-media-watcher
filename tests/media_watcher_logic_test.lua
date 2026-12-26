@@ -1,4 +1,4 @@
-local logic = dofile("noctalia/media_watcher_logic.luau")
+local logic = dofile("media-watcher/media_watcher_logic.luau")
 
 local function equal(actual, expected, label)
     if actual ~= expected then

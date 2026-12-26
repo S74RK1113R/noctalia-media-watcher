@@ -12,54 +12,12 @@ for directory in "$config_home" "$data_home"; do
     fi
 done
 
-plugin_directory="$data_home/noctalia/plugins/media-watcher"
-plugin_translation_directory="$plugin_directory/translations"
 vlc_interface_directory="$data_home/vlc/lua/intf"
 vlc_module_directory="$vlc_interface_directory/modules"
-plugin_marker="$plugin_directory/.media-watcher-managed"
 vlc_marker="$vlc_interface_directory/.media-watcher-managed"
 config_directory="$config_home/noctalia-media-watcher"
 config_file="$config_directory/media-watcher.conf"
 state_file="$config_directory/media-watcher-state.json"
-
-refuse_unmanaged_target() {
-    local directory="$1"
-    local marker="$2"
-    local label="$3"
-    shift 3
-
-    if [[ -L "$directory" ]]; then
-        printf 'Refusing to install through a symlinked %s directory: %s\n' "$label" "$directory" >&2
-        exit 1
-    fi
-    if [[ -L "$marker" ]]; then
-        printf 'Refusing to replace a symlinked %s ownership marker: %s\n' "$label" "$marker" >&2
-        exit 1
-    fi
-
-    if [[ -e "$directory" ]]; then
-        if [[ ! -f "$marker" ]] || [[ "$(cat "$marker")" != "media-watcher 0.1.0" ]]; then
-            printf 'Refusing to overwrite an unmanaged %s directory: %s\n' "$label" "$directory" >&2
-            exit 1
-        fi
-    fi
-
-    for file in "$@"; do
-        if [[ -e "$file" && ! -f "$marker" ]]; then
-            printf 'Refusing to overwrite an unmanaged file: %s\n' "$file" >&2
-            exit 1
-        fi
-    done
-}
-
-refuse_unmanaged_target \
-    "$plugin_directory" "$plugin_marker" "Noctalia plugin" \
-    "$plugin_directory/plugin.toml" "$plugin_directory/service.luau" \
-    "$plugin_directory/media_watcher_logic.luau" "$plugin_directory/translations/en.json"
-if [[ -L "$plugin_translation_directory" ]]; then
-    printf 'Refusing to install through a symlinked plugin translations directory: %s\n' "$plugin_translation_directory" >&2
-    exit 1
-fi
 
 if [[ -L "$vlc_interface_directory" ]]; then
     printf 'Refusing to install through a symlinked VLC interface directory: %s\n' "$vlc_interface_directory" >&2
@@ -92,13 +50,8 @@ if { [[ -L "$config_file" && ! -e "$config_file" ]] || [[ -L "$state_file" && ! 
     exit 1
 fi
 
-install -d "$plugin_directory/translations" "$vlc_module_directory" "$config_directory"
-printf 'media-watcher 0.1.0\n' > "$plugin_marker"
+install -d "$vlc_module_directory" "$config_directory"
 printf 'media-watcher 0.1.0\n' > "$vlc_marker"
-install -m 0644 "$repo_root/noctalia/plugin.toml" "$plugin_directory/plugin.toml"
-install -m 0644 "$repo_root/noctalia/service.luau" "$plugin_directory/service.luau"
-install -m 0644 "$repo_root/noctalia/media_watcher_logic.luau" "$plugin_directory/media_watcher_logic.luau"
-install -m 0644 "$repo_root/noctalia/translations/en.json" "$plugin_directory/translations/en.json"
 install -m 0644 "$repo_root/vlc/media_watcher.lua" "$vlc_interface_directory/media_watcher.lua"
 install -m 0644 "$repo_root/vlc/media_watcher_state.lua" "$vlc_module_directory/media_watcher_state.lua"
 
@@ -113,6 +66,6 @@ if [[ ! -f "$config_file" || ! -f "$state_file" ]]; then
     exit 1
 fi
 
-printf 'Installed Noctalia plugin and VLC Lua interface.\n'
-printf 'Enable the plugin with: noctalia msg plugins enable local/media-watcher\n'
+printf 'Installed the VLC Lua interface and initialized shared configuration files.\n'
+printf 'Add this checkout as a Path source (or its repository as a Git source) in Noctalia Settings → Plugins, then enable s74rk1113r/media-watcher.\n'
 printf 'Launch VLC with the Lua interface enabled: vlc --extraintf luaintf --lua-intf media_watcher\n'

@@ -85,7 +85,7 @@ Una ruta sin entrada en el estado equivale a un capítulo vacío. Cuando VLC emp
 | VLC Lua | VLC 3.0.24 local incluye Lua 5.1, el módulo `dkjson`, el estado de la lista y la URI del elemento actual. En Linux busca interfaces en `~/.local/share/vlc/lua/intf/` y módulos propios bajo `intf/modules/`. | La interfaz Lua adicional consulta el inicio de reproducción y escribe el archivo de estado sin reemplazar la interfaz gráfica. |
 | Hyprland | `openwindow` incluye dirección, workspace, clase y título; `windowtitlev2` incluye dirección y título. Noctalia puede suscribirse a estos eventos desde un servicio de plugin. | El servicio filtra Luciole por clase y compara el nombre final del título con rutas configuradas únicas. |
 | Título de Luciole | La configuración documentada usa `show_folder_in_title = true` por defecto y pone el nombre de la carpeta en el título (ejemplo: `Downloads - Luciole`). | El título puede permitir reconocer el nombre final de carpeta. Las rutas configuradas deben tener nombres finales únicos para que el evento se pueda asociar sin ambigüedad. |
-| Distribución | Noctalia documenta distribución desde un repositorio de plugins y la posibilidad de enviar el plugin al repositorio comunitario para aparecer en la tienda integrada. | Existe un camino documentado de instalación sencilla; la publicación en la tienda sería una etapa posterior y separada. |
+| Distribución | Noctalia Settings → Plugins permite añadir fuentes Git o rutas locales. Una fuente requiere `catalog.toml` en la raíz y cada plugin en una subcarpeta cuyo nombre coincide con el sufijo del ID. Git sources privadas no son interactivas y la configuración documentada no indica una selección de rama. | El catálogo del repositorio permite `s74rk1113r/media-watcher`; usar Path para el checkout local y Git cuando el catálogo esté en la revisión que Noctalia obtiene, con credenciales válidas. |
 
 ### Referencias
 
@@ -163,8 +163,8 @@ Una ruta sin entrada en el estado equivale a un capítulo vacío. Cuando VLC emp
 
 ### T5 — Definir instalación y experiencia de uso
 
-- Elegir el mecanismo de distribución compatible con Noctalia y documentar instalación, actualización y desinstalación.
-- Crear `uninstall.sh` para retirar el plugin Noctalia y la interfaz Lua de VLC, sin borrar videos. Por defecto conservará configuración e historial; cualquier purga de datos debe ser explícita.
+- Empaquetar el plugin como fuente Git de Noctalia con `catalog.toml` y documentar cómo añadir, actualizar y quitar la fuente.
+- Mantener `install.sh` / `uninstall.sh` para la interfaz Lua de VLC; no copiar ni quitar el plugin administrado por Noctalia. Conservar configuración e historial y no borrar videos.
 - Documentar dependencias, configuración inicial y solución de problemas.
 - Definir cómo se valida que la instalación funciona en un entorno limpio.
 
@@ -186,11 +186,11 @@ Una ruta sin entrada en el estado equivale a un capítulo vacío. Cuando VLC emp
 | Comportamiento sin historial | Acordado: no mostrar notificación |
 | Detección de navegación en Luciole | Implementada con `openwindow` + `windowtitlev2`; el cambio de título idéntico sigue sin detectarse y falta una prueba en sesión gráfica |
 | Archivos de configuración/estado | Acordados: `media-watcher.conf` y `media-watcher-state.json` en `~/.config/noctalia-media-watcher/`; exportación Noctalia e interfaz Lua implementadas |
-| Implementación | Plugin Noctalia e interfaz Lua de VLC implementados; instalación/desinstalación automatizadas y pruebas locales en curso |
-| Desinstalación | Acordado crear `uninstall.sh`; debe conservar configuración e historial por defecto |
+| Implementación | Plugin Noctalia e interfaz Lua de VLC implementados; fuente Git de Noctalia e instalador independiente de VLC en implementación |
+| Desinstalación | `uninstall.sh` retira la interfaz Lua de VLC y conserva el plugin administrado por Noctalia, configuración e historial |
 | Requisitos obligatorios y opcionales finales | Pendiente de verificación |
-| Mecanismo de distribución | Pendiente de verificar opciones de Noctalia |
+| Mecanismo de distribución | Fuente Path o Git desde Settings → Plugins, con catálogo en raíz; Git privado requiere acceso no interactivo y no documenta selector de rama |
 
 ## Límite de esta fase
 
-La implementación se realiza en `feat/media-watcher-implementation`; el progreso, especificaciones y comprobaciones se registran en `odd/tasks/media-watcher.md`. El plugin Noctalia y la interfaz Lua están implementados. Hay pruebas aisladas de servicio, ruta/estado y carga real de la interfaz de VLC. La integración de notificaciones en la sesión Noctalia y la grabación durante una reproducción real todavía necesitan validación manual; la instalación/desinstalación automatizadas están en curso.
+La implementación se realiza en `feat/media-watcher-implementation`; el progreso, especificaciones y comprobaciones se registran en `odd/tasks/media-watcher.md`. El plugin Noctalia y la interfaz Lua están implementados. Hay pruebas aisladas de servicio, ruta/estado y carga real de la interfaz de VLC. La integración de notificaciones en la sesión Noctalia y la grabación durante una reproducción real todavía necesitan validación manual; el empaquetado como fuente Git de Noctalia y la instalación/desinstalación de VLC están en curso.
