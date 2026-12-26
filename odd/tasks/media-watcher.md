@@ -24,9 +24,9 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Document setup, compatibility assumptions, operation, and uninstall behavior.
 
 ## Tasks
-- T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: pending.
-- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: pending.
-- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: in progress; Risk: item 5 (installer/uninstaller modify local application files); commit: pending.
+- T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
+- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
+- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commit: pending.
 
 ## Log
 ### L1 — Original request
@@ -46,3 +46,12 @@ Implemented the Noctalia service, plugin settings, unique-folder validation, con
 
 ### L6 — T2 implementation and verification
 Implemented VLC Lua playback polling, local file URI decoding, strict configured-folder containment, exact filename recording, and atomic JSON state replacement. `lua tests/vlc_state_test.lua`, the mocked playback-interface test, Lua syntax checks, and an isolated VLC 3.0.24 interface-load smoke test pass. Real media playback was not started, so end-to-end recording remains unverified.
+
+### L7 — T1 work-unit commit
+Committed the Noctalia plugin and its regression tests as `c1e50ac` (`feat(noctalia): notify on Luciole series folders`).
+
+### L8 — T2 work-unit commit
+Committed VLC playback tracking and state regression tests as `5071029` (`feat(vlc): track last played series episode`).
+
+### L9 — T3 implementation and verification
+Added guarded install/uninstall scripts, setup/compatibility/state documentation, and one isolated test runner covering Noctalia logic/service behavior, VLC state/interface behavior, install preservation and refusal of unmanaged targets, manifest parsing, shell syntax, and VLC interface discovery/load. `tests/run.sh` passes. Live Noctalia notifications and recording an actual episode remain unverified and require a user-session smoke test.

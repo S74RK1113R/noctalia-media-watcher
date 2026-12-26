@@ -63,14 +63,10 @@ Ejemplo conceptual de configuración:
 Ejemplo conceptual del estado:
 
 ```json
-{
-  "/home/user/Series/Serie A": {
-          "last_chapter": null
-  }
-}
+{}
 ```
 
-Cuando VLC empieza a reproducir un video que pertenece a una ruta habilitada, la interfaz Lua actualiza `last_chapter` de esa ruta con el nombre exacto del archivo, incluida la extensión. No se debe actualizar el capítulo de una serie por un video fuera de sus límites de ruta.
+Una ruta sin entrada en el estado equivale a un capítulo vacío. Cuando VLC empieza a reproducir un video que pertenece a una ruta habilitada, la interfaz Lua crea o actualiza `last_chapter` con el nombre exacto del archivo, incluida la extensión. No se debe actualizar el capítulo de una serie por un video fuera de sus límites de ruta.
 
 **Nota de identidad:** el título de Luciole puede dar el nombre final de carpeta, pero no la ruta completa. No se debe asumir que Luciole impide nombres repetidos en todo el sistema: rutas diferentes pueden terminar en carpetas del mismo nombre. Para la detección por título, los nombres finales de las rutas configuradas deben ser únicos; las rutas completas siguen siendo las claves del historial.
 
@@ -86,7 +82,7 @@ Cuando VLC empieza a reproducir un video que pertenece a una ruta habilitada, la
 | Luciole | Luciole se documenta como gestor de archivos Wayland. Sus scripts personalizados se ejecutan manualmente desde un menú contextual; reciben la selección y, desde el menú de fondo, el directorio de trabajo es la carpeta visible. | El mecanismo documentado no avisa automáticamente cuando se navega a una carpeta. Un script contextual sería una alternativa manual, no cumpliría el flujo acordado. |
 | Luciole D-Bus | El servicio `org.freedesktop.FileManager1` de Luciole documenta/implementa solicitudes entrantes (`ShowFolders`, `ShowItems`, `ShowItemProperties`). No es un evento de navegación de salida para observadores externos. | No se encontró por esta vía un evento público que el servicio de Noctalia pueda escuchar para conocer cada carpeta visitada. |
 | VLC | El código actual de VLC marca `qt-recentplay` y `qt-recentplay-filter` como opciones obsoletas. | No conviene diseñar el historial alrededor de una opción de configuración interna sin fijar versión y verificar dónde persiste los elementos recientes. |
-| VLC Lua | VLC 3.0.24 local incluye Lua 5.1, el módulo `dkjson`, el estado de la lista y la URI del elemento actual. En Linux busca interfaces de usuario en `~/.local/share/vlc/lua/intf/`. | Se implementa una interfaz Lua adicional que consulta el inicio de reproducción y escribe el archivo de estado sin reemplazar la interfaz gráfica. |
+| VLC Lua | VLC 3.0.24 local incluye Lua 5.1, el módulo `dkjson`, el estado de la lista y la URI del elemento actual. En Linux busca interfaces en `~/.local/share/vlc/lua/intf/` y módulos propios bajo `intf/modules/`. | La interfaz Lua adicional consulta el inicio de reproducción y escribe el archivo de estado sin reemplazar la interfaz gráfica. |
 | Hyprland | `openwindow` incluye dirección, workspace, clase y título; `windowtitlev2` incluye dirección y título. Noctalia puede suscribirse a estos eventos desde un servicio de plugin. | El servicio filtra Luciole por clase y compara el nombre final del título con rutas configuradas únicas. |
 | Título de Luciole | La configuración documentada usa `show_folder_in_title = true` por defecto y pone el nombre de la carpeta en el título (ejemplo: `Downloads - Luciole`). | El título puede permitir reconocer el nombre final de carpeta. Las rutas configuradas deben tener nombres finales únicos para que el evento se pueda asociar sin ambigüedad. |
 | Distribución | Noctalia documenta distribución desde un repositorio de plugins y la posibilidad de enviar el plugin al repositorio comunitario para aparecer en la tienda integrada. | Existe un camino documentado de instalación sencilla; la publicación en la tienda sería una etapa posterior y separada. |
@@ -189,12 +185,12 @@ Cuando VLC empieza a reproducir un video que pertenece a una ruta habilitada, la
 | Momento y contenido de la notificación | Acordado: en cada entrada detectada a una carpeta configurada, si hay historial; el capítulo mostrado es el nombre exacto del archivo, incluida la extensión |
 | Comportamiento sin historial | Acordado: no mostrar notificación |
 | Detección de navegación en Luciole | Implementada con `openwindow` + `windowtitlev2`; el cambio de título idéntico sigue sin detectarse y falta una prueba en sesión gráfica |
-| Archivos de configuración/estado | Acordados: `media-watcher.conf` y `media-watcher-state.json` en `~/.config/noctalia-media-watcher/`; exportación Noctalia implementada, interfaz Lua y prueba compartida pendientes |
-| Implementación | Plugin Noctalia implementado; interfaz Lua de VLC e instalación/desinstalación pendientes |
+| Archivos de configuración/estado | Acordados: `media-watcher.conf` y `media-watcher-state.json` en `~/.config/noctalia-media-watcher/`; exportación Noctalia e interfaz Lua implementadas |
+| Implementación | Plugin Noctalia e interfaz Lua de VLC implementados; instalación/desinstalación automatizadas y pruebas locales en curso |
 | Desinstalación | Acordado crear `uninstall.sh`; debe conservar configuración e historial por defecto |
 | Requisitos obligatorios y opcionales finales | Pendiente de verificación |
 | Mecanismo de distribución | Pendiente de verificar opciones de Noctalia |
 
 ## Límite de esta fase
 
-La implementación se realiza en `feat/media-watcher-implementation`; el progreso, especificaciones y comprobaciones se registran en `odd/tasks/media-watcher.md`. El plugin Noctalia ya está implementado con pruebas de lógica y validación estática. La integración en el escritorio activo, VLC real y los scripts de instalación/desinstalación todavía están pendientes.
+La implementación se realiza en `feat/media-watcher-implementation`; el progreso, especificaciones y comprobaciones se registran en `odd/tasks/media-watcher.md`. El plugin Noctalia y la interfaz Lua están implementados. Hay pruebas aisladas de servicio, ruta/estado y carga real de la interfaz de VLC. La integración de notificaciones en la sesión Noctalia y la grabación durante una reproducción real todavía necesitan validación manual; la instalación/desinstalación automatizadas están en curso.
