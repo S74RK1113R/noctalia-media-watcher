@@ -34,7 +34,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (mocked picker/config persistence checks pass; live Noctalia picker remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commit: pending.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (mocked picker/config persistence checks pass; live Noctalia picker remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commit: `2a12127`.
 
 ## Log
 ### L1 — Original request
@@ -88,3 +88,6 @@ Added a Noctalia panel and Control Center shortcut for a multi-row Zenity folder
 
 ### L16 — Independent verification
 Verifier found no reproduced blockers and confirmed the full test suite passes on both candidate and baseline. S1-S3 have local proof; S4 picker behavior is only mocked, and actual Noctalia/Zenity interaction remains unverified. The installed verifier skill directory was unavailable, so the verifier used the supplied protocol. Added the suggested failure-path regression tests. No live Noctalia panel interaction was performed.
+
+### L17 — T4 work-unit commit
+Committed the folder manager, shared-config service changes, documentation, and regression tests as `2a12127` (`feat(noctalia): add multi-folder picker panel`). `tests/run.sh` and `git diff --check` passed before commit. T4 remains partial until a live Noctalia session exercises the picker.
