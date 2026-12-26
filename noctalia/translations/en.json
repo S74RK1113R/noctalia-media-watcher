@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "folders": {
+      "label": "Series folders",
+      "description": "Absolute folder paths. Final folder names must be unique."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+id = "local/media-watcher"
+name = "Media Watcher"
+version = "0.1.0"
+plugin_api = 54
+author = "Local"
+license = "MIT"
+description = "Shows the last recorded episode when opening a configured series folder in Luciole."
+tags = ["media", "notifications"]
+
+[[setting]]
+key = "folders"
+type = "string_list"
+label_key = "settings.folders.label"
+description_key = "settings.folders.description"
+default = []
+
+[[service]]
+id = "watcher"
+entry = "service.luau"

@@ -1,0 +1,232 @@
+local logic = require("./media_watcher_logic.luau")
+
+local configHome = noctalia.getenv("XDG_CONFIG_HOME")
+if configHome == nil or configHome == "" then
+    configHome = noctalia.expandPath("~/.config")
+end
+
+local dataDirectory = configHome .. "/noctalia-media-watcher"
+local configPath = dataDirectory .. "/media-watcher.conf"
+local statePath = dataDirectory .. "/media-watcher-state.json"
+
+local foldersByName = {}
+local configuredFolders = {}
+local knownWindows = {}
+local pendingTitles = {}
+local lookupsInFlight = {}
+
+local function log_error(message)
+    noctalia.log("Media Watcher: " .. message)
+end
+
+local function atomic_write(path, contents)
+    local temporaryPath = path .. ".tmp"
+    local written, writeError = noctalia.writeFile(temporaryPath, contents)
+    if not written then
+        return false, writeError or "temporary file write failed"
+    end
+
+    local renamed, renameError = noctalia.renameFile(temporaryPath, path)
+    if not renamed then
+        noctalia.removeFile(temporaryPath)
+        return false, renameError or "temporary file rename failed"
+    end
+    return true
+end
+
+local function save_configuration()
+    local settingFolders = noctalia.getConfig("folders")
+    if settingFolders == nil then
+        settingFolders = {}
+    end
+
+    local index, validationError, normalized = logic.index_folders(settingFolders)
+    if index == nil then
+        log_error(validationError)
+        return false
+    end
+
+    local encodedSuccessfully, contents = pcall(noctalia.json.encode, { folders = normalized })
+    if not encodedSuccessfully then
+        log_error("could not encode the configured folders: " .. tostring(contents))
+        return false
+    end
+
+    local directoryCreated, directoryError = noctalia.mkdirAll(dataDirectory)
+    if not directoryCreated then
+        log_error("could not create the configuration directory: " .. tostring(directoryError))
+        return false
+    end
+
+    local written, writeError = atomic_write(configPath, contents)
+    if not written then
+        log_error("could not save " .. configPath .. ": " .. tostring(writeError))
+        return false
+    end
+
+    foldersByName = index
+    configuredFolders = normalized
+    return true
+end
+
+local function read_state()
+    local contents = noctalia.readFile(statePath)
+    if contents == nil then
+        return {}
+    end
+
+    local decodedSuccessfully, state = pcall(noctalia.json.decode, contents)
+    if not decodedSuccessfully or type(state) ~= "table" then
+        log_error("the state file is invalid JSON; no notification was sent")
+        return nil
+    end
+    return state
+end
+
+local function notify_for_title(title)
+    local folder = logic.folder_for_title(title, foldersByName)
+    if folder == nil then
+        return
+    end
+
+    local state = read_state()
+    if state == nil then
+        return
+    end
+
+    local chapter = logic.last_chapter(state, folder)
+    if chapter ~= nil then
+        noctalia.notify("Last watched episode", chapter)
+    end
+end
+
+local function is_luciole_client(client)
+    return logic.is_luciole_class(client.class) or logic.is_luciole_class(client.initialClass)
+end
+
+local function refresh_clients()
+    local launched = noctalia.runAsync({ "hyprctl", "-j", "clients" }, function(result)
+        if result.exitCode ~= 0 then
+            log_error("could not query existing Hyprland windows: " .. tostring(result.stderr))
+            return
+        end
+
+        local decodedSuccessfully, clients = pcall(noctalia.json.decode, result.stdout)
+        if not decodedSuccessfully or type(clients) ~= "table" then
+            log_error("Hyprland returned an invalid client list")
+            return
+        end
+
+        for _, client in ipairs(clients) do
+            if type(client.address) == "string" then
+                knownWindows[client.address] = is_luciole_client(client)
+            end
+        end
+    end)
+
+    if not launched then
+        log_error("could not start hyprctl to query existing windows")
+    end
+end
+
+local function resolve_unknown_window(address)
+    if lookupsInFlight[address] then
+        return
+    end
+
+    lookupsInFlight[address] = true
+    local launched = noctalia.runAsync({ "hyprctl", "-j", "clients" }, function(result)
+        lookupsInFlight[address] = nil
+        if result.exitCode ~= 0 then
+            log_error("could not classify a changed window: " .. tostring(result.stderr))
+            pendingTitles[address] = nil
+            return
+        end
+
+        local decodedSuccessfully, clients = pcall(noctalia.json.decode, result.stdout)
+        if not decodedSuccessfully or type(clients) ~= "table" then
+            log_error("Hyprland returned an invalid client list")
+            pendingTitles[address] = nil
+            return
+        end
+
+        local matchedClient = nil
+        for _, client in ipairs(clients) do
+            if client.address == address then
+                matchedClient = client
+                break
+            end
+        end
+        if matchedClient == nil then
+            pendingTitles[address] = nil
+            return
+        end
+
+        local isLuciole = is_luciole_client(matchedClient)
+        knownWindows[address] = isLuciole
+        local latestTitle = pendingTitles[address]
+        pendingTitles[address] = nil
+        if isLuciole and latestTitle ~= nil then
+            notify_for_title(latestTitle)
+        end
+    end)
+
+    if not launched then
+        lookupsInFlight[address] = nil
+        pendingTitles[address] = nil
+        log_error("could not start hyprctl to classify a changed window")
+    end
+end
+
+local function handle_event(event, data)
+    if event == "openwindow" then
+        local opened = logic.parse_openwindow(data)
+        if opened == nil then
+            return
+        end
+
+        local isLuciole = logic.is_luciole_class(opened.class)
+        knownWindows[opened.address] = isLuciole
+        if isLuciole then
+            notify_for_title(opened.title)
+        end
+    elseif event == "windowtitlev2" then
+        local changed = logic.parse_windowtitlev2(data)
+        if changed == nil then
+            return
+        end
+
+        if knownWindows[changed.address] == true then
+            notify_for_title(changed.title)
+        elseif knownWindows[changed.address] == nil then
+            pendingTitles[changed.address] = changed.title
+            resolve_unknown_window(changed.address)
+        end
+    elseif event == "reset" then
+        knownWindows = {}
+        pendingTitles = {}
+        lookupsInFlight = {}
+        refresh_clients()
+    elseif event == "error" then
+        log_error(tostring(data))
+    end
+end
+
+save_configuration()
+
+if noctalia.compositor.name() ~= "hyprland" then
+    log_error("Hyprland is required for Luciole folder detection")
+    return
+end
+
+local subscription = noctalia.compositor.subscribe(nil, handle_event)
+if subscription == nil then
+    log_error("Hyprland event subscription is unavailable")
+    return
+end
+
+refresh_clients()
+
+function onConfigChanged()
+    save_configuration()
+end
