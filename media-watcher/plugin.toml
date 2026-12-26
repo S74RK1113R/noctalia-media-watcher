@@ -19,12 +19,12 @@ advanced = true
 id = "watcher"
 entry = "service.luau"
 
-[[shortcut]]
-id = "manage-folders"
-entry = "folder_shortcut.luau"
-
 [[panel]]
 id = "folder-manager"
 entry = "folder_panel.luau"
 width = 760
 height = 560
+
+[[widget]]
+id = "folder-manager"
+entry = "folder_widget.luau"

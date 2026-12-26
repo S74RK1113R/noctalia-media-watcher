@@ -16,6 +16,9 @@ local pickerAvailable = true
 local writes = 0
 local writeFails = false
 local renameFails = false
+local pendingPickerCallback = nil
+local panelCloseCount = 0
+local panelReopenCount = 0
 
 package.preload["./media_watcher_logic.luau"] = function()
     return dofile("media-watcher/media_watcher_logic.luau")
@@ -74,12 +77,17 @@ noctalia = {
         assert(argv[1] == "zenity", "folder picker uses the configured helper")
         assert(argv[2] == "--file-selection", "folder picker opens a selection dialog")
         assert(argv[3] == "--directory", "folder picker selects directories")
+        assert(argv[4] == "--modal", "folder picker requests modal foreground presentation")
         assert(timeout == 60000, "picker gets the documented maximum timeout")
         if not pickerAvailable then
             return false
         end
-        callback(nextPickerResult)
+        pendingPickerCallback = callback
         return true
+    end,
+    togglePanel = function(panelId)
+        assert(panelId == "s74rk1113r/media-watcher:folder-manager", "picker completion reopens the folder manager")
+        panelReopenCount = panelReopenCount + 1
     end,
 }
 
@@ -102,7 +110,9 @@ panel = {
     render = function(tree)
         currentTree = tree
     end,
-    close = function() end,
+    close = function()
+        panelCloseCount = panelCloseCount + 1
+    end,
 }
 
 local function collect(tree, predicate, found)
@@ -128,6 +138,13 @@ local function click(name, index)
     buttons[index].props.onClick()
 end
 
+local function finish_picker()
+    assert(pendingPickerCallback ~= nil, "launched picker has a completion callback")
+    local callback = pendingPickerCallback
+    pendingPickerCallback = nil
+    callback(nextPickerResult)
+end
+
 dofile("media-watcher/folder_panel.luau")
 onOpen()
 assert(#buttons_named("Add another folder") == 1, "folder manager offers an add-row button")
@@ -136,8 +153,11 @@ click("Add another folder", 1)
 assert(#buttons_named("Choose folder") == 1, "new folder row offers a picker button")
 click("Choose folder", 1)
 assert(pickerLaunches == 1, "picker launches when its row button is clicked")
+assert(panelCloseCount == 1, "folder manager closes while the picker is open")
+finish_picker()
 assert(#savedConfig.folders == 1, "selected folder is saved")
 assert(savedConfig.folders[1] == "/home/test/Series/Drama", "selected path is normalized and stored")
+assert(panelReopenCount == 1, "folder manager reopens when picker selection completes")
 
 click("Add another folder", 1)
 nextPickerResult = {
@@ -147,6 +167,7 @@ nextPickerResult = {
     timedOut = false,
 }
 click("Choose folder", 2)
+finish_picker()
 assert(#savedConfig.folders == 2, "adding another row preserves prior folders")
 assert(savedConfig.folders[2] == "/home/test/Series/Comedy", "second selection is stored")
 
@@ -159,6 +180,7 @@ nextPickerResult = {
 }
 local writesBeforeDuplicate = writes
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeDuplicate, "duplicate final names do not overwrite saved config")
 assert(#savedConfig.folders == 2, "duplicate selection leaves saved folders unchanged")
 assert(#collect(currentTree, function(node)
@@ -168,6 +190,7 @@ end) == 1, "duplicate validation is shown in the panel")
 local writesBeforeCancel = writes
 nextPickerResult = { exitCode = 1, stdout = "", stderr = "", timedOut = false }
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeCancel, "canceling the picker does not change saved config")
 
 pickerAvailable = false
@@ -181,23 +204,27 @@ pickerAvailable = true
 local savedBytes = files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"]
 nextPickerResult = { exitCode = 2, stdout = "/not/saved", stderr = "picker error", timedOut = false }
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeCancel, "picker errors do not write config")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedBytes, "picker errors preserve saved config bytes")
 
 nextPickerResult = { exitCode = 0, stdout = "/home/test/Series/Documentary\n", stderr = "", timedOut = true }
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeCancel, "picker timeouts do not write config")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedBytes, "picker timeouts preserve saved config bytes")
 
 nextPickerResult = { exitCode = 0, stdout = "/home/test/Series/Documentary\n", stderr = "", timedOut = false }
 writeFails = true
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeCancel, "write failures do not replace config")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedBytes, "write failures preserve saved config bytes")
 writeFails = false
 
 renameFails = true
 click("Choose folder", 3)
+finish_picker()
 assert(writes == writesBeforeCancel + 1, "rename failure does not count as a config replacement")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedBytes, "rename failures preserve saved config bytes")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf.tmp"] == nil, "rename failures clean up the temporary file")

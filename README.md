@@ -30,7 +30,7 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
    Replace `YOUR_REPOSITORY_URL` with the private repository URL. Noctalia's documented Git source accepts a repository location but does not document a branch/ref setting; use the path source to test this checkout before its catalog is on the revision Noctalia fetches. Git source operations are non-interactive, so configure a working SSH or Git credential helper first.
 
-3. Add the plugin's **Manage series folders** shortcut to the Control Center shortcuts, then open it. Use **Add another folder** to make a row and **Choose folder** to open the picker. Each selection is saved immediately. Folder names at the end of the paths must be unique.
+3. In the bar settings, use **Add widget** to add **Media Watcher**. Click its folder icon to open the manager. Use **Add another folder** to make a row and **Choose folder** to open the picker. The manager temporarily closes while the picker is open and returns when it finishes. Each selection is saved immediately. Folder names at the end of the paths must be unique.
 
 4. Close any already-running VLC instance, then launch VLC with the additional Lua interface:
 

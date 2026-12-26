@@ -7,6 +7,7 @@ end
 
 local dataDirectory = configHome .. "/noctalia-media-watcher"
 local configPath = dataDirectory .. "/media-watcher.conf"
+local panelId = "s74rk1113r/media-watcher:folder-manager"
 local rows = {}
 local nextRowId = 0
 local pickerInFlight = false
@@ -117,6 +118,7 @@ local function choose_folder(row)
         "zenity",
         "--file-selection",
         "--directory",
+        "--modal",
         "--title=Choose a series folder",
     }, function(result)
         pickerInFlight = false
@@ -142,10 +144,13 @@ local function choose_folder(row)
         else
             statusText = "The folder picker could not choose a folder."
         end
+        noctalia.togglePanel(panelId)
         render()
     end, 60000)
 
-    if not launched then
+    if launched then
+        panel.close()
+    else
         pickerInFlight = false
         statusText = "Zenity is unavailable. Install zenity to choose folders."
         render()

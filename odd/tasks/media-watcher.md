@@ -27,14 +27,16 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 ### S4 — Folder picker interface
 - Preserve support for multiple configured series folders while allowing each folder path to be chosen with a graphical folder picker instead of copied manually.
 - Provide a button to add another folder row and a per-row folder-selection button; successful selections persist to the shared folder configuration.
-- Expose the custom folder manager through an accessible Noctalia plugin control-center shortcut.
+- Expose the custom folder manager through a Noctalia bar widget that can be added alongside the user's existing bar widgets; it must not require a Control Center shortcut slot.
+- Open the folder picker in front of the folder-manager interface.
+- Hide the panel while the external picker is open and reopen it when the picker finishes.
 - Keep duplicate final-folder-name validation; canceling or failing to open the picker must not change the saved folder list.
 
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (mocked picker/config persistence checks pass; live Noctalia picker remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commit: `2a12127`.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (bar widget and close/reopen modal-picker behavior implemented; live Noctalia/Zenity stacking remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, pending.
 
 ## Log
 ### L1 — Original request
@@ -91,3 +93,12 @@ Verifier found no reproduced blockers and confirmed the full test suite passes o
 
 ### L17 — T4 work-unit commit
 Committed the folder manager, shared-config service changes, documentation, and regression tests as `2a12127` (`feat(noctalia): add multi-folder picker panel`). `tests/run.sh` and `git diff --check` passed before commit. T4 remains partial until a live Noctalia session exercises the picker.
+
+### L18 — User-requested bar entry and foreground picker
+“Me gustaría que se pudiera configurar como una barra y cuando abre el selector abre por detrás de la interfaz un entry no me gusta mucho porque tengo que sutituir los que tengo y  solo hay espacio para 6”
+
+### L19 — Bar widget and picker foreground implementation
+Replaced the Control Center shortcut entry with a bar widget that opens the folder-manager panel. The panel now requests modal Zenity presentation, closes while the picker is active, and reopens after the picker exits. README and regression tests cover widget activation, modal arguments, close/reopen behavior, and existing picker outcomes.
+
+### L20 — Independent verification and parent spot check
+Independent verifier found no local blockers and confirmed `tests/run.sh` passes on candidate and baseline. Parent reran `tests/run.sh` successfully; `git diff --check` passed. Real Noctalia widget dispatch and actual Zenity stacking remain unverified without a live desktop smoke test.
