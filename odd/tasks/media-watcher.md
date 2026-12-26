@@ -36,7 +36,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (bar widget and close/reopen modal-picker behavior implemented; live Noctalia/Zenity stacking remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, pending.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (bar widget and close/reopen modal-picker behavior implemented; live Noctalia/Zenity stacking remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`.
 
 ## Log
 ### L1 — Original request
@@ -102,3 +102,6 @@ Replaced the Control Center shortcut entry with a bar widget that opens the fold
 
 ### L20 — Independent verification and parent spot check
 Independent verifier found no local blockers and confirmed `tests/run.sh` passes on candidate and baseline. Parent reran `tests/run.sh` successfully; `git diff --check` passed. Real Noctalia widget dispatch and actual Zenity stacking remain unverified without a live desktop smoke test.
+
+### L21 — T4 bar widget work-unit commit
+Committed the bar widget, removal of the Control Center shortcut entry, and modal picker close/reopen behavior as `f50ea15` (`feat(noctalia): add folder manager bar widget`). Full tests passed before commit; actual Noctalia/Zenity behavior remains a live-session check.
