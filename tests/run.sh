@@ -37,6 +37,12 @@ assert manifest["setting"][0]["advanced"] is True
 assert "shortcut" not in manifest
 assert manifest["widget"][0]["entry"] == "folder_widget.luau"
 assert manifest["panel"][0]["entry"] == "folder_panel.luau"
+entry_ids = [
+    entry["id"]
+    for kind in ("service", "panel", "widget", "shortcut")
+    for entry in manifest.get(kind, [])
+]
+assert len(entry_ids) == len(set(entry_ids)), f"plugin entry IDs must be unique: {entry_ids}"
 assert __import__("os").path.isdir("media-watcher")
 with open("media-watcher/translations/en.json", encoding="utf-8") as file:
     json.load(file)

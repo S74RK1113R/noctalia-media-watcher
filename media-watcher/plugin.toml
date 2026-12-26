@@ -26,5 +26,5 @@ width = 760
 height = 560
 
 [[widget]]
-id = "folder-manager"
+id = "folder-manager-widget"
 entry = "folder_widget.luau"

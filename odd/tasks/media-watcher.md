@@ -36,7 +36,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (bar widget and close/reopen modal-picker behavior implemented; live Noctalia/Zenity stacking remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (unique manifest IDs verified; live Noctalia/Zenity behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`, pending.
 
 ## Log
 ### L1 — Original request
@@ -105,3 +105,11 @@ Independent verifier found no local blockers and confirmed `tests/run.sh` passes
 
 ### L21 — T4 bar widget work-unit commit
 Committed the bar widget, removal of the Control Center shortcut entry, and modal picker close/reopen behavior as `f50ea15` (`feat(noctalia): add folder manager bar widget`). Full tests passed before commit; actual Noctalia/Zenity behavior remains a live-session check.
+
+### L22 — User-reported duplicate plugin entry ID
+“Me está devolviendo un error duplicate entry id folder-manager.”
+
+Reproduced from the manifest: the panel and widget both declare entry ID `folder-manager`.
+
+### L23 — Unique entry ID correction and verification
+Renamed the widget entry to `folder-manager-widget` and added a manifest test requiring unique IDs across service, panel, widget, and shortcut entries. The new assertion failed before the fix and passed afterward. Independent verifier confirmed the widget still targets `s74rk1113r/media-watcher:folder-manager`; independent and parent `tests/run.sh` runs passed. Only live Noctalia GUI behavior remains unverified.
