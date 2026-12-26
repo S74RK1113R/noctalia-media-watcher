@@ -26,7 +26,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
-- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commit: pending.
+- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: complete (live desktop/media checks remain manual); Risk: item 5 (installer/uninstaller modify local application files); commits: `9d1193c`, correction pending.
 
 ## Log
 ### L1 — Original request
@@ -55,3 +55,6 @@ Committed VLC playback tracking and state regression tests as `5071029` (`feat(v
 
 ### L9 — T3 implementation and verification
 Added guarded install/uninstall scripts, setup/compatibility/state documentation, and one isolated test runner covering Noctalia logic/service behavior, VLC state/interface behavior, install preservation and refusal of unmanaged targets, manifest parsing, shell syntax, and VLC interface discovery/load. `tests/run.sh` passes. Live Noctalia notifications and recording an actual episode remain unverified and require a user-session smoke test.
+
+### L10 — T3 security correction and independent recheck
+Independent verification found that a symlink at the plugin `translations` child path let install/uninstall mutate an outside target. Added install/uninstall checks rejecting symlinked plugin translations and VLC modules directories, plus a regression test proving the outside sentinel is preserved. The full suite and focused install test pass; independent recheck confirmed both commands exit nonzero and the sentinel hash remains unchanged.

@@ -12,6 +12,7 @@ for directory in "$config_home" "$data_home"; do
 done
 
 plugin_directory="$data_home/noctalia/plugins/media-watcher"
+plugin_translation_directory="$plugin_directory/translations"
 vlc_interface_directory="$data_home/vlc/lua/intf"
 vlc_module_directory="$vlc_interface_directory/modules"
 plugin_marker="$plugin_directory/.media-watcher-managed"
@@ -65,6 +66,14 @@ verify_shared_marker() {
 }
 
 verify_marker "$plugin_directory" "$plugin_marker" "Noctalia plugin"
+if [[ -L "$plugin_translation_directory" ]]; then
+    printf 'Refusing to remove files through a symlinked plugin translations directory: %s\n' "$plugin_translation_directory" >&2
+    exit 1
+fi
+if [[ -L "$vlc_module_directory" ]]; then
+    printf 'Refusing to remove files through a symlinked VLC modules directory: %s\n' "$vlc_module_directory" >&2
+    exit 1
+fi
 verify_shared_marker \
     "$vlc_interface_directory" "$vlc_marker" "VLC interface" \
     "$vlc_interface_directory/media_watcher.lua" "$vlc_module_directory/media_watcher_state.lua"

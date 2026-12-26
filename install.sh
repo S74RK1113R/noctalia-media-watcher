@@ -13,6 +13,7 @@ for directory in "$config_home" "$data_home"; do
 done
 
 plugin_directory="$data_home/noctalia/plugins/media-watcher"
+plugin_translation_directory="$plugin_directory/translations"
 vlc_interface_directory="$data_home/vlc/lua/intf"
 vlc_module_directory="$vlc_interface_directory/modules"
 plugin_marker="$plugin_directory/.media-watcher-managed"
@@ -55,9 +56,17 @@ refuse_unmanaged_target \
     "$plugin_directory" "$plugin_marker" "Noctalia plugin" \
     "$plugin_directory/plugin.toml" "$plugin_directory/service.luau" \
     "$plugin_directory/media_watcher_logic.luau" "$plugin_directory/translations/en.json"
+if [[ -L "$plugin_translation_directory" ]]; then
+    printf 'Refusing to install through a symlinked plugin translations directory: %s\n' "$plugin_translation_directory" >&2
+    exit 1
+fi
 
 if [[ -L "$vlc_interface_directory" ]]; then
     printf 'Refusing to install through a symlinked VLC interface directory: %s\n' "$vlc_interface_directory" >&2
+    exit 1
+fi
+if [[ -L "$vlc_module_directory" ]]; then
+    printf 'Refusing to install through a symlinked VLC modules directory: %s\n' "$vlc_module_directory" >&2
     exit 1
 fi
 if [[ -L "$vlc_marker" ]]; then

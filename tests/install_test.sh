@@ -67,4 +67,23 @@ if XDG_DATA_HOME="$foreign_data" XDG_CONFIG_HOME="$foreign_config" "$repo_root/u
 fi
 grep -q 'existing plugin' "$foreign_data/noctalia/plugins/media-watcher/plugin.toml"
 
+symlink_data="$test_root/symlink-data"
+symlink_config="$test_root/symlink-config"
+outside_translations="$test_root/outside-translations"
+mkdir -p "$symlink_data/noctalia/plugins/media-watcher" "$outside_translations"
+printf 'media-watcher 0.1.0\n' > "$symlink_data/noctalia/plugins/media-watcher/.media-watcher-managed"
+ln -s "$outside_translations" "$symlink_data/noctalia/plugins/media-watcher/translations"
+printf 'outside sentinel\n' > "$outside_translations/en.json"
+if XDG_DATA_HOME="$symlink_data" XDG_CONFIG_HOME="$symlink_config" "$repo_root/install.sh" >/dev/null 2>&1; then
+    printf 'installer unexpectedly followed a translations symlink\n' >&2
+    exit 1
+fi
+grep -qx 'outside sentinel' "$outside_translations/en.json"
+
+if XDG_DATA_HOME="$symlink_data" XDG_CONFIG_HOME="$symlink_config" "$repo_root/uninstall.sh" >/dev/null 2>&1; then
+    printf 'uninstaller unexpectedly followed a translations symlink\n' >&2
+    exit 1
+fi
+grep -qx 'outside sentinel' "$outside_translations/en.json"
+
 printf 'install/uninstall tests passed\n'
