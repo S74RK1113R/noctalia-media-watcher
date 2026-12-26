@@ -10,6 +10,7 @@ local history = {
     ["/home/test/Series/Drama"] = { last_chapter = "S01E01.mkv" },
 }
 local files = {
+    ["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] = "CONFIG",
     ["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] = "STATE",
 }
 local notifications = {}
@@ -29,6 +30,9 @@ noctalia = {
             return "CONFIG"
         end,
         decode = function(contents)
+            if contents == "CONFIG" then
+                return { schema_version = 2, folders = config.folders }
+            end
             if contents == "STATE" then
                 return history
             end
@@ -77,7 +81,7 @@ noctalia = {
 }
 
 dofile("media-watcher/service.luau")
-assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "configuration is exported")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "service reads without replacing folder-manager configuration")
 assert(type(subscriber) == "function", "Hyprland event callback is registered")
 
 subscriber("openwindow", "0x1,1,Luciole,Drama - Luciole")
@@ -96,5 +100,11 @@ assert(#notifications == 2, "a Luciole title change triggers another notificatio
 clients = { { address = "0x4", class = "Luciole" } }
 subscriber("windowtitlev2", "0x4,Drama - Luciole")
 assert(#notifications == 3, "unknown title-event windows are classified through Hyprland clients")
+
+history["/home/test/Series/Comedy"] = { last_chapter = "S02E01.mkv" }
+config.folders = { "/home/test/Series/Comedy" }
+subscriber("openwindow", "0x5,1,Luciole,Comedy - Luciole")
+assert(#notifications == 4, "the service reloads folders saved by the manager panel")
+assert(notifications[4].body == "S02E01.mkv", "updated folder settings use the shared history")
 
 print("Noctalia service test passed")

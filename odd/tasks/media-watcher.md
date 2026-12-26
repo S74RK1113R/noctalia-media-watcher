@@ -24,10 +24,17 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Provide `uninstall.sh` that removes only this project's installed VLC files, does not remove media, preserves configuration/history, and does not remove a plugin managed by Noctalia's source manager.
 - Document setup, compatibility assumptions, operation, and uninstall behavior for both Noctalia's source manager and VLC.
 
+### S4 — Folder picker interface
+- Preserve support for multiple configured series folders while allowing each folder path to be chosen with a graphical folder picker instead of copied manually.
+- Provide a button to add another folder row and a per-row folder-selection button; successful selections persist to the shared folder configuration.
+- Expose the custom folder manager through an accessible Noctalia plugin control-center shortcut.
+- Keep duplicate final-folder-name validation; canceling or failing to open the picker must not change the saved folder list.
+
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
+- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (mocked picker/config persistence checks pass; live Noctalia picker remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commit: pending.
 
 ## Log
 ### L1 — Original request
@@ -68,3 +75,16 @@ Moved the plugin into the source-repository `media-watcher/` folder, added root 
 
 ### L13 — Independent source-packaging verification
 Independent verification found no local packaging or ownership blocker: catalog/manifest identity and API agree, and isolated install/uninstall probes preserve Noctalia-owned files, user VLC files, config, and history. S1/S2 local tests passed. Fetching the private Git source and enabling it in the live Noctalia session were not tested; a local Path source is documented for exercising this checkout.
+
+### L14 — User-approved folder picker interface
+“Vamos a agregarle al plugin de configuración un botón para que me deje escoger las carpetas se me hace dificil andar copiando rutas manualmente, un botoncito que abra el selector de carpeta”
+
+“Un botón que sea para añadir ruta  el botón de selector que ajuste la ruta en ese campo serian 2 botónes, uno para agregar una más y el que permite seleccionarla”
+
+“Interfaz propia + helper”
+
+### L15 — Folder manager implementation and local checks
+Added a Noctalia panel and Control Center shortcut for a multi-row Zenity folder manager, persisted selected folders in the existing shared JSON config, and changed the service to reload that shared config so settings survive and VLC history remains separate. `tests/run.sh` passes, including tests for selection, duplicate names, cancel, missing helper, row removal, legacy settings import, service reload, picker timeout/error, and config write/rename failure. Zenity is installed locally. RDD is explicitly off globally.
+
+### L16 — Independent verification
+Verifier found no reproduced blockers and confirmed the full test suite passes on both candidate and baseline. S1-S3 have local proof; S4 picker behavior is only mocked, and actual Noctalia/Zenity interaction remains unverified. The installed verifier skill directory was unavailable, so the verifier used the supplied protocol. Added the suggested failure-path regression tests. No live Noctalia panel interaction was performed.

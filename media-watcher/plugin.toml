@@ -13,7 +13,18 @@ type = "string_list"
 label_key = "settings.folders.label"
 description_key = "settings.folders.description"
 default = []
+advanced = true
 
 [[service]]
 id = "watcher"
 entry = "service.luau"
+
+[[shortcut]]
+id = "manage-folders"
+entry = "folder_shortcut.luau"
+
+[[panel]]
+id = "folder-manager"
+entry = "folder_panel.luau"
+width = 760
+height = 560

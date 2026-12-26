@@ -11,7 +11,9 @@ cd "$repo_root"
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua
+lua tests/folder_panel_test.lua
 luac -p media-watcher/media_watcher_logic.luau media-watcher/service.luau
+luac -p media-watcher/folder_panel.luau media-watcher/folder_shortcut.luau
 luac -p vlc/media_watcher_state.lua vlc/media_watcher.lua
 python3 - <<'PY'
 import json
@@ -30,6 +32,9 @@ assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
 assert manifest["setting"][0]["type"] == "string_list"
+assert manifest["setting"][0]["advanced"] is True
+assert manifest["shortcut"][0]["entry"] == "folder_shortcut.luau"
+assert manifest["panel"][0]["entry"] == "folder_panel.luau"
 assert __import__("os").path.isdir("media-watcher")
 with open("media-watcher/translations/en.json", encoding="utf-8") as file:
     json.load(file)

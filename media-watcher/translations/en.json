@@ -1,8 +1,8 @@
 {
   "settings": {
     "folders": {
-      "label": "Series folders",
-      "description": "Absolute folder paths. Final folder names must be unique."
+      "label": "Legacy folder list",
+      "description": "Previous folder settings are imported by the Media Watcher folder manager. Use its Control Center shortcut to manage folders."
     }
   }
 }
