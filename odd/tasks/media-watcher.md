@@ -1,0 +1,48 @@
+# Media watcher implementation
+Objective: implement episode tracking and folder-entry notifications for Noctalia, Luciole, and VLC.
+Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runner: Lua/Luau checks and shell integration tests (confirm availability before implementation).
+
+## Specs
+
+### S1 — Noctalia configuration and notifications
+- Preserve the user's configured series paths in `~/.config/noctalia-media-watcher/media-watcher.conf` as JSON, separate from runtime chapter state.
+- Reject configured folders with duplicate final folder names, because Luciole's window title does not provide a unique full path.
+- Detect Luciole windows through Hyprland `openwindow` and `windowtitlev2`; notify on each detected entry when a last chapter exists, and do not notify when there is no recorded chapter.
+- The user accepted that same-title navigation within an existing window may not be detected.
+- Notification text identifies the last chapter by its exact filename, including extension.
+- The Noctalia compositor subscription API is plugin API 54 (Noctalia 5.6.0); use a manifest level that supports it.
+
+### S2 — VLC playback state
+- Record a chapter only when VLC playback starts.
+- Store the exact filename, including extension, under its configured full folder path in `~/.config/noctalia-media-watcher/media-watcher-state.json`.
+- Do not update a series from media outside that configured folder's path boundary.
+- Keep the user-managed configuration separate from mutable state.
+
+### S3 — Installation, removal, and guidance
+- Provide an installation path for the Noctalia plugin and VLC Lua integration.
+- Provide `uninstall.sh` that removes only this project's installed components, does not remove media, and preserves configuration and state by default.
+- Document setup, compatibility assumptions, operation, and uninstall behavior.
+
+## Tasks
+- T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: pending.
+- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: pending.
+- T3 — S3: Add install/uninstall scripts, documentation, and integration/regression tests; route inline; status: in progress; Risk: item 5 (installer/uninstaller modify local application files); commit: pending.
+
+## Log
+### L1 — Original request
+“dale si”
+
+### L2 — User-approved repository setup
+“Si dale lo vamos a guardar en mi repositorio”
+
+### L3 — Implementation basis
+The preceding conversation defined the behavior in S1–S3 and accepted the limitation that title-preserving navigation in an existing Luciole window may not emit a detectable Hyprland title event. This implementation is local only; publishing remains out of scope.
+
+### L4 — Verified integration details
+Noctalia's v5.8.0 docs confirm the plugin settings, file, JSON, and compositor APIs; `noctalia.compositor.subscribe` was introduced at plugin API 54 in Noctalia 5.6.0. Its Hyprland stream has no initial snapshot, so the service must query existing clients separately if it needs to classify later title events for windows already open. VLC 3.0.24 provides Lua 5.1, `dkjson`, user interface scripts under `~/.local/share/vlc/lua/intf`, and the player URI/status APIs.
+
+### L5 — T1 implementation and event contract
+Implemented the Noctalia service, plugin settings, unique-folder validation, config export, Hyprland event handling, and notifications. Hyprland's documented `openwindow` payload is `address,workspace,class,title`; tests first exposed a parser mismatch and now pin that order. Focused Lua tests and syntax/manifest checks pass. Live notification behavior has not been exercised in the running desktop because installation/enabling the plugin in the user's live Noctalia session is outside this local implementation.
+
+### L6 — T2 implementation and verification
+Implemented VLC Lua playback polling, local file URI decoding, strict configured-folder containment, exact filename recording, and atomic JSON state replacement. `lua tests/vlc_state_test.lua`, the mocked playback-interface test, Lua syntax checks, and an isolated VLC 3.0.24 interface-load smoke test pass. Real media playback was not started, so end-to-end recording remains unverified.
