@@ -24,7 +24,7 @@ Checks: metadata consistency assertions in `tests/run.sh`, documentation structu
 ## Tasks
 - T1 — S2 — inline — complete — commit `b645b1f`, playback recorder and focused regression coverage.
 - T2 — S1-S2 — inline — complete — commit `5208ee1`, detected-player install/uninstall and lifecycle staging. Risk: item 5 (installer and environment changes).
-- T3 — S3 — inline — complete — metadata, documentation, and release consistency checks pass; commit pending feature close.
+- T3 — S3 — inline — complete — commit `432c26b`, metadata and documentation updated; release consistency checks pass.
 
 ## Log
 ### L1 — Original request
@@ -52,3 +52,6 @@ Updated both plugin metadata versions to `0.1.2` and aligned both READMEs with p
 
 ### L8 — Independent verification
 The independent verifier's targeted Haruna install/uninstall preservation probe and metadata/documentation checks passed. Its MPV harness initially used the wrong `XDG_CONFIG_HOME`; after correcting that fixture path, the parent ran the isolated file-backed probe successfully: sequential local playback updated only the matching series, while remote/outside paths and an injected state-read failure left state bytes unchanged. No source defect was reproduced.
+
+### L9 — Feature close
+Work-unit commits: T1 `b645b1f`, T2 `5208ee1`, T3 `432c26b`. RDD was explicitly globally disabled, so no native review was started. Full `./tests/run.sh` passed after final source and metadata changes; `git diff --check` passed.
