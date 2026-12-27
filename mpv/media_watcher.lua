@@ -14,6 +14,13 @@ local dataDirectory = configHome .. "/noctalia-media-watcher"
 local configPath = dataDirectory .. "/media-watcher.conf"
 local statePath = dataDirectory .. "/media-watcher-state.json"
 local scriptDirectory = mp.get_script_directory()
+if type(scriptDirectory) ~= "string" or scriptDirectory == "" then
+    scriptDirectory = configHome .. "/mpv/scripts"
+end
+if type(scriptDirectory) ~= "string" or scriptDirectory == "" then
+    mp.msg.error("Media Watcher: could not locate the playback script directory")
+    return
+end
 package.path = scriptDirectory .. "/?.lua;" .. package.path
 local stateLogic = require("media_watcher_state")
 

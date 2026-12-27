@@ -1,5 +1,5 @@
 local testRoot = assert(os.getenv("MEDIA_WATCHER_TEST_ROOT"), "set MEDIA_WATCHER_TEST_ROOT to an isolated scratch directory")
-local scriptDirectory = assert(os.getenv("MPV_SCRIPT_TEST_DIRECTORY"), "set MPV_SCRIPT_TEST_DIRECTORY to a script directory fixture")
+local scriptDirectory = testRoot .. "/config/mpv/scripts"
 local repositoryRoot = assert(os.getenv("MEDIA_WATCHER_REPO_ROOT"), "set MEDIA_WATCHER_REPO_ROOT to the repository root")
 
 local configPath = testRoot .. "/config/noctalia-media-watcher/media-watcher.conf"
@@ -46,7 +46,10 @@ io.open = function(path, mode)
 end
 mp = {
     get_script_directory = function()
-        return scriptDirectory
+        return nil
+    end,
+    get_script_file = function()
+        return nil
     end,
     get_property = function(name)
         assert(name == "path", "the integration reads the current media path")
