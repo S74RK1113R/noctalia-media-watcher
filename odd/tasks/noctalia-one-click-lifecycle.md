@@ -47,3 +47,8 @@ Independent verification found that the staged persistent helper itself lacked a
 
 ### L9 — Bounded recheck and parent spot check
 Independent recheck confirmed materialized activation and staged-helper reinstall both exit 0; all five staged integration files match their payload; repeated install preserves config/history hashes; default staged uninstall removes only the helper/integration and preserves config/history. Parent reran `bash tests/plugin_lifecycle_test.sh` successfully and removed verifier scratch. No live activation was repeated. The earlier source-removal route remains unverified for plugin-row trash behavior, so S1 stays partial.
+
+### L10 — User-requested README in the package
+“Agrega el readme también al empaquetado.”
+
+Added the repository README and MIT license to the plugin's integration package and to the staged persistent helper. Packaging tests require the copies to match the root documents and verify that activation stages them. A missing-package-file check failed before adding the copies; `tests/run.sh` and `git diff --check` passed. Independent verification confirmed the packaged docs match, survive helper reinstall, and are removed with the helper without changing config/history. Parent spot-check `bash tests/plugin_lifecycle_test.sh` passed. This requested packaging change is verified; broader plugin-row trash/source-removal behavior remains unverified, so overall S1 stays partial.

@@ -15,6 +15,12 @@ for bundle_file in install.sh uninstall.sh vlc-launch-config.sh vlc/media_watche
         exit 1
     fi
 done
+for package_file in README.md LICENSE; do
+    if ! cmp -s "$package_file" "media-watcher/integration/$package_file"; then
+        printf 'Plugin documentation bundle is out of sync: %s\n' "$package_file" >&2
+        exit 1
+    fi
+done
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua

@@ -23,6 +23,8 @@ copy_bundle() {
     if [[ "$script_directory" != "$managed_directory" ]]; then
         install -m 0755 "$script_directory/plugin_lifecycle.sh" "$managed_directory/plugin_lifecycle.sh"
     fi
+    install -m 0644 "$source_root/README.md" "$managed_directory/README.md"
+    install -m 0644 "$source_root/LICENSE" "$managed_directory/LICENSE"
     install -m 0644 "$source_root/vlc/media_watcher.lua" "$managed_directory/vlc/media_watcher.lua"
     install -m 0644 "$source_root/vlc/media_watcher_state.lua" "$managed_directory/vlc/media_watcher_state.lua"
 
@@ -31,6 +33,8 @@ copy_bundle() {
         install -m 0755 "$source_root/install.sh" "$managed_directory/integration/install.sh"
         install -m 0755 "$source_root/uninstall.sh" "$managed_directory/integration/uninstall.sh"
         install -m 0755 "$source_root/vlc-launch-config.sh" "$managed_directory/integration/vlc-launch-config.sh"
+        install -m 0644 "$source_root/README.md" "$managed_directory/integration/README.md"
+        install -m 0644 "$source_root/LICENSE" "$managed_directory/integration/LICENSE"
         install -m 0644 "$source_root/vlc/media_watcher.lua" "$managed_directory/integration/vlc/media_watcher.lua"
         install -m 0644 "$source_root/vlc/media_watcher_state.lua" "$managed_directory/integration/vlc/media_watcher_state.lua"
     fi
@@ -42,11 +46,15 @@ remove_bundle() {
         "$managed_directory/uninstall.sh" \
         "$managed_directory/vlc-launch-config.sh" \
         "$managed_directory/plugin_lifecycle.sh" \
+        "$managed_directory/README.md" \
+        "$managed_directory/LICENSE" \
         "$managed_directory/vlc/media_watcher.lua" \
         "$managed_directory/vlc/media_watcher_state.lua" \
         "$managed_directory/integration/install.sh" \
         "$managed_directory/integration/uninstall.sh" \
         "$managed_directory/integration/vlc-launch-config.sh" \
+        "$managed_directory/integration/README.md" \
+        "$managed_directory/integration/LICENSE" \
         "$managed_directory/integration/vlc/media_watcher.lua" \
         "$managed_directory/integration/vlc/media_watcher_state.lua"
     rmdir "$managed_directory/vlc" 2>/dev/null || true
