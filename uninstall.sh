@@ -43,12 +43,55 @@ for directory in "$config_home" "$data_home"; do
     fi
 done
 
-vlc_interface_directory="$data_home/vlc/lua/intf"
-vlc_module_directory="$vlc_interface_directory/modules"
-vlc_marker="$vlc_interface_directory/.media-watcher-managed"
 config_directory="$config_home/noctalia-media-watcher"
 config_file="$config_directory/media-watcher.conf"
 state_file="$config_directory/media-watcher-state.json"
+
+remove_mpv_integration() {
+    local script_directory="$config_home/mpv/scripts"
+    local marker="$script_directory/.media-watcher-managed"
+    if [[ -L "$config_home/mpv" || -L "$script_directory" || -L "$marker" ]]; then
+        printf 'Refusing to remove MPV files through a symlinked configuration path.\n' >&2
+        return 1
+    fi
+    if [[ ! -e "$marker" ]]; then
+        return 0
+    fi
+    if [[ ! -f "$marker" || "$(cat "$marker")" != "media-watcher 0.1.2" ]]; then
+        printf 'Refusing to remove MPV files with an invalid ownership marker: %s\n' "$marker" >&2
+        return 1
+    fi
+    rm -f "$script_directory/media_watcher.lua" "$script_directory/media_watcher_state.lua" "$marker"
+    rmdir "$script_directory" 2>/dev/null || true
+    rmdir "$config_home/mpv" 2>/dev/null || true
+}
+
+remove_haruna_integration() {
+    local haruna_directory="$config_home/haruna"
+    local command_file="$haruna_directory/custom-commands.conf"
+    local temporary
+    if [[ -L "$haruna_directory" || -L "$command_file" ]]; then
+        printf 'Refusing to remove Haruna commands through a symlinked configuration path.\n' >&2
+        return 1
+    fi
+    if [[ ! -f "$command_file" ]] ||
+        ! awk '
+            /^\[MediaWatcher\]$/ { in_group = 1; next }
+            in_group && /^\[/ { exit }
+            in_group && /^MediaWatcherManaged=true$/ { found = 1 }
+            END { exit !found }
+        ' "$command_file"; then
+        return 0
+    fi
+    temporary="$(mktemp "$haruna_directory/.custom-commands.tmp.XXXXXX")"
+    awk '
+        /^\[MediaWatcher\]$/ { skip = 1; next }
+        /^\[[^]]+\]$/ { skip = 0 }
+        !skip { print }
+    ' "$command_file" > "$temporary"
+    chmod 600 "$temporary"
+    mv -f -- "$temporary" "$command_file"
+}
 
 reset_noctalia_settings() {
     if ! command -v noctalia >/dev/null 2>&1; then
@@ -101,7 +144,8 @@ verify_shared_marker() {
         printf 'Refusing to follow a symlinked %s ownership marker: %s\n' "$label" "$marker" >&2
         exit 1
     fi
-    if [[ -e "$marker" ]] && { [[ ! -f "$marker" ]] || [[ "$(cat "$marker")" != "media-watcher 0.1.0" ]]; }; then
+    if [[ -e "$marker" ]] &&
+        { [[ ! -f "$marker" ]] || [[ "$(cat "$marker")" != "media-watcher 0.1.0" && "$(cat "$marker")" != "media-watcher 0.1.2" ]]; }; then
         printf 'Refusing to remove files with an invalid %s ownership marker: %s\n' "$label" "$marker" >&2
         exit 1
     fi
@@ -115,31 +159,39 @@ verify_shared_marker() {
     fi
 }
 
-if [[ -L "$vlc_module_directory" ]]; then
-    printf 'Refusing to remove files through a symlinked VLC modules directory: %s\n' "$vlc_module_directory" >&2
-    exit 1
-fi
-if [[ -L "$config_directory/.vlc-launch-settings" ]]; then
-    printf 'Refusing to follow a symlinked VLC launch-settings marker.\n' >&2
-    exit 1
-fi
-verify_shared_marker \
-    "$vlc_interface_directory" "$vlc_marker" "VLC interface" \
-    "$vlc_interface_directory/media_watcher.lua" "$vlc_module_directory/media_watcher_state.lua"
+vlc_interface_directory="$data_home/vlc/lua/intf"
+vlc_module_directory="$vlc_interface_directory/modules"
+vlc_marker="$vlc_interface_directory/.media-watcher-managed"
+if [[ -e "$vlc_marker" || -e "$vlc_interface_directory/media_watcher.lua" || -e "$vlc_module_directory/media_watcher_state.lua" ]]; then
+    if [[ -L "$vlc_module_directory" ]]; then
+        printf 'Refusing to remove files through a symlinked VLC modules directory: %s\n' "$vlc_module_directory" >&2
+        exit 1
+    fi
+    if [[ -L "$config_directory/.vlc-launch-settings" ]]; then
+        printf 'Refusing to follow a symlinked VLC launch-settings marker.\n' >&2
+        exit 1
+    fi
+    verify_shared_marker \
+        "$vlc_interface_directory" "$vlc_marker" "VLC interface" \
+        "$vlc_interface_directory/media_watcher.lua" "$vlc_module_directory/media_watcher_state.lua"
 
-if ! "$repo_root/vlc-launch-config.sh" disable "$config_home" "$config_directory"; then
-    printf 'VLC launch preferences could not be safely restored; the settings marker was retained.\n' >&2
-    exit 1
+    if ! "$repo_root/vlc-launch-config.sh" disable "$config_home" "$config_directory"; then
+        printf 'VLC launch preferences could not be safely restored; the settings marker was retained.\n' >&2
+        exit 1
+    fi
+
+    if [[ -f "$vlc_marker" ]]; then
+        rm -f \
+            "$vlc_interface_directory/media_watcher.lua" \
+            "$vlc_module_directory/media_watcher_state.lua" \
+            "$vlc_marker"
+        rmdir "$vlc_module_directory" 2>/dev/null || true
+        rmdir "$vlc_interface_directory" 2>/dev/null || true
+    fi
 fi
 
-if [[ -f "$vlc_marker" ]]; then
-    rm -f \
-        "$vlc_interface_directory/media_watcher.lua" \
-        "$vlc_module_directory/media_watcher_state.lua" \
-        "$vlc_marker"
-    rmdir "$vlc_module_directory" 2>/dev/null || true
-    rmdir "$vlc_interface_directory" 2>/dev/null || true
-fi
+remove_mpv_integration
+remove_haruna_integration
 
 if [[ "$remove_data" == true ]]; then
     if ! reset_noctalia_settings; then

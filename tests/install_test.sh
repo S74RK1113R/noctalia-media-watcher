@@ -13,8 +13,13 @@ launch_settings_file="$XDG_CONFIG_HOME/noctalia-media-watcher/.vlc-launch-settin
 config_file="$XDG_CONFIG_HOME/noctalia-media-watcher/media-watcher.conf"
 state_file="$XDG_CONFIG_HOME/noctalia-media-watcher/media-watcher-state.json"
 outside_translations="$test_root/outside-translations"
+fake_players="$test_root/fake-players"
 
-mkdir -p "$plugin_dir" "$outside_translations"
+mkdir -p "$plugin_dir" "$outside_translations" "$fake_players"
+for player in vlc mpv haruna; do
+    ln -sf "$(type -P true)" "$fake_players/$player"
+done
+export PATH="$fake_players:$PATH"
 printf 'Noctalia-managed plugin\n' > "$plugin_dir/plugin.toml"
 ln -s "$outside_translations" "$plugin_dir/translations"
 printf 'outside sentinel\n' > "$outside_translations/en.json"

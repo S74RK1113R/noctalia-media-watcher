@@ -8,6 +8,9 @@ if [[ -z "${MEDIA_WATCHER_TEST_ROOT:-}" ]]; then
 fi
 mkdir -p "$test_root/bin" "$test_root/config" "$test_root/data"
 mkdir -p "$test_root/materialized"
+for player in vlc mpv haruna; do
+    ln -sf "$(type -P true)" "$test_root/bin/$player"
+done
 cp -R "$repo_root/media-watcher" "$test_root/materialized/media-watcher"
 plugin_directory="$test_root/materialized/media-watcher"
 cat > "$test_root/bin/noctalia" <<'SH'
@@ -53,15 +56,21 @@ cmp -s "$plugin_directory/README.md" "$managed/README.md"
 cmp -s "$repo_root/LICENSE" "$managed/LICENSE"
 test -f "$managed/integration/vlc/media_watcher.lua"
 test -f "$managed/integration/vlc/media_watcher_state.lua"
+test -f "$managed/integration/mpv/media_watcher.lua"
+test -f "$managed/mpv/media_watcher.lua"
 test -f "$test_root/data/vlc/lua/intf/media_watcher.lua"
 test -f "$test_root/config/noctalia-media-watcher/media-watcher.conf"
 test -f "$test_root/config/noctalia-media-watcher/media-watcher-state.json"
+test -f "$test_root/config/mpv/scripts/media_watcher.lua"
+test -f "$test_root/config/haruna/custom-commands.conf"
 run_managed_lifecycle install >/dev/null
 
 printf 'preserve config\n' > "$test_root/config/noctalia-media-watcher/media-watcher.conf"
 printf 'preserve history\n' > "$test_root/config/noctalia-media-watcher/media-watcher-state.json"
 run_lifecycle uninstall >/dev/null
 test ! -e "$test_root/data/vlc/lua/intf/media_watcher.lua"
+test ! -e "$test_root/config/mpv/scripts/media_watcher.lua"
+! grep -Fqx '[MediaWatcher]' "$test_root/config/haruna/custom-commands.conf"
 test ! -e "$managed"
 grep -qx 'preserve config' "$test_root/config/noctalia-media-watcher/media-watcher.conf"
 grep -qx 'preserve history' "$test_root/config/noctalia-media-watcher/media-watcher-state.json"
