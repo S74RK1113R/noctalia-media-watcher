@@ -8,6 +8,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - User request: “Ahora como preparo el repositorio para que la experiencia sea one click ir a los ajustes de noctalia entrar a los plugins añadir la fuente desde git y que cuando se active se active todo por completo desde el plugin en noctalia como la integración de VLC para la deteción, y cuando presione en eliminar se elimine todo también dejando algo para marcar la opción remove data?”
 - Implement the agreed local flow: after adding the repository as a Git source and enabling Media Watcher, Noctalia installs/enables the VLC tracking interface for ordinary VLC launches, while preserving unrelated VLC preferences and refusing unsafe conflicts.
 - The materialized plugin directory and staged helper bundle must each be self-contained for installation and cleanup; lifecycle helpers must not assume files outside their package.
+- Put the plugin README at the plugin directory root, outside `integration/`, so the add-on store can read it; the staged persistent helper must retain a README copy for repeat installation and cleanup.
 - When an enabled plugin is removed, clean up only Media Watcher-owned VLC integration artifacts and the external cleanup helper.
 - Add a Noctalia setting, off by default, to opt into removing Media Watcher folder settings, shared configuration, and episode history on plugin removal. Without it, preserve data.
 - Plugin lifecycle cleanup must be idempotent and offer a documented/manual retry path. Lifecycle callbacks cannot clean up an already-disabled plugin; preserve the previously agreed limitation and document that `./uninstall.sh` remains the fallback.
@@ -51,4 +52,9 @@ Independent recheck confirmed materialized activation and staged-helper reinstal
 ### L10 — User-requested README in the package
 “Agrega el readme también al empaquetado.”
 
-Added the repository README and MIT license to the plugin's integration package and to the staged persistent helper. Packaging tests require the copies to match the root documents and verify that activation stages them. A missing-package-file check failed before adding the copies; `tests/run.sh` and `git diff --check` passed. Independent verification confirmed the packaged docs match, survive helper reinstall, and are removed with the helper without changing config/history. Parent spot-check `bash tests/plugin_lifecycle_test.sh` passed. This requested packaging change is verified; broader plugin-row trash/source-removal behavior remains unverified, so overall S1 stays partial.
+Added the repository README and MIT license to the plugin package and to the staged persistent helper. The docs matched, survived helper reinstall, and were removed with the helper without changing config/history. Parent spot-check `bash tests/plugin_lifecycle_test.sh` passed. Broader plugin-row trash/source-removal behavior remains unverified, so overall S1 stays partial.
+
+### L11 — Move plugin README outside integration
+“Ahora el readme sacalo de la carpeta integration y ponlo afuera que la tienda de complementos no lo puede leer desde la carpeta integration”
+
+Moved the add-on README to `media-watcher/README.md`, the plugin directory root, and changed helper staging to take its README from the plugin root (or the staged helper on repeat install). Removed the README from `media-watcher/integration/` and its staged integration copy. Added regression assertions for the location and staged content. The location test failed before the move; the first full run caught a same-file copy during staged-helper reinstall, fixed by skipping the copy when source and destination are identical. `tests/run.sh` and `git diff --check` then passed.
