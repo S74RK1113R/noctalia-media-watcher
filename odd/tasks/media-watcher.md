@@ -35,7 +35,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
-- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config and current-item API verified in tests; actual Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, `4129e94`, pending.
+- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config and current-item API verified in tests; actual Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, `4129e94`, `ea7666c`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, `4129e94`.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
 
@@ -151,3 +151,6 @@ Committed the reversible VLC launch configuration, installer/uninstaller tests, 
 “Si, justo lo tengo abierto ahora revisa.”
 
 While the user had an episode open, the live VLC process used the expected XDG config, had `extraintf=luaintf` and `lua-intf=media_watcher`, and had the media file open under one of the configured folders; the history JSON remained empty. Context7's VLC 3.0.24 Lua documentation specifies `vlc.input.item()` for the current item. The interface incorrectly called `vlc.player.item()`, and the existing test mocked that undocumented member. Changed the test mock first; `tests/vlc_interface_test.lua` failed before the code change with `interface loop reached its test stop`, then passed after switching the implementation to `vlc.input.item()`. Live playback after this correction remains pending user verification.
+
+### L33 — VLC current-input API correction commit
+Committed the documented `vlc.input.item()` API correction and regression test as `ea7666c` (`fix(vlc): query current input through Lua API`). The full suite passed before commit. The installed user copy still needs this update installed before a live playback retest.
