@@ -13,7 +13,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Do not publish the Git source or change user data in the live environment.
 
 ## Tasks
-- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: complete locally (independent isolated verification passed; live Noctalia/VLC not exercised); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commit: pending.
+- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: complete locally (independent isolated verification passed; live Noctalia/VLC not exercised); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commit: `5ff4259`.
 
 ## Log
 ### L1 — Original request
@@ -29,3 +29,6 @@ The service now launches a shell-safe argv helper on startup. The helper stages 
 
 ### L4 — Independent lifecycle verification
 The verifier's isolated probes passed: activation staged the helper and enabled normal VLC launch configuration; default removal preserved config/history byte-for-byte and retained a sibling sentinel; opt-in removal reset all 12 plugin fields and removed only owned data; failed Noctalia reset kept shared data and the helper available; invalid arguments exited 2 without state changes. Baseline/candidate default uninstaller output matched. Parent spot-checked `bash tests/plugin_lifecycle_test.sh` and `git diff --check`. The verifier initially invoked the new helper and test directly without `bash` and received exit 126 because the source scripts are not executable; both supported runtime/test paths invoke them with `bash`, and the corrected probes passed. Live Noctalia/VLC behavior remains unverified.
+
+### L5 — S1 work-unit commit
+Committed the lifecycle integration, optional data setting, helper bundle, docs, and isolated tests as `5ff4259` (`feat(noctalia): manage VLC through plugin lifecycle`). No push was performed.
