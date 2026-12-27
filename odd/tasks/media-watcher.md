@@ -42,7 +42,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config and actual VLC synthetic playback verified; user's live Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, `4129e94`, `ea7666c`, `2335ca3`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, `4129e94`.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
-- T5 — S5: Add Spanish plugin settings and notification translations; route inline; status: partial (translation keys and notification locale behavior verified; live Noctalia locale rendering remains unverified); Risk: none; commit: pending.
+- T5 — S5: Add Spanish plugin settings and notification translations; route inline; status: partial (translation keys and notification locale behavior verified; live Noctalia locale rendering remains unverified); Risk: none; commit: `4a2aeb1`.
 
 ## Log
 ### L1 — Original request
@@ -175,3 +175,6 @@ Committed the top-level loop start, clean VLC shutdown handling, real playback s
 
 ### L37 — Spanish localization implementation and verification
 Added `translations/es.json` for all native folder-setting labels/descriptions and the notification title; the service now resolves the title with Noctalia's `noctalia.tr` active-locale helper. The service test failed before the implementation and verifies both English and Spanish notification titles afterward. The test runner checks required setting and notification translations in both locale files. `tests/run.sh` and `git diff --check` pass. Live Noctalia locale rendering is unverified.
+
+### L38 — Spanish localization work-unit commit
+Committed Spanish settings/notification translations and locale tests as `4a2aeb1` (`feat(noctalia): add Spanish translations`). No push was performed.
