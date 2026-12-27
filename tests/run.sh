@@ -9,6 +9,12 @@ trap 'rm -rf "$scratch"' EXIT
 
 cd "$repo_root"
 bash -n install.sh uninstall.sh vlc-launch-config.sh media-watcher/plugin_lifecycle.sh tests/install_test.sh tests/plugin_lifecycle_test.sh
+for bundle_file in install.sh uninstall.sh vlc-launch-config.sh vlc/media_watcher.lua vlc/media_watcher_state.lua; do
+    if ! cmp -s "$bundle_file" "media-watcher/integration/$bundle_file"; then
+        printf 'Plugin integration bundle is out of sync: %s\n' "$bundle_file" >&2
+        exit 1
+    fi
+done
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua

@@ -7,6 +7,9 @@ if [[ -z "${MEDIA_WATCHER_TEST_ROOT:-}" ]]; then
     trap 'rm -rf "$test_root"' EXIT
 fi
 mkdir -p "$test_root/bin" "$test_root/config" "$test_root/data"
+mkdir -p "$test_root/materialized"
+cp -R "$repo_root/media-watcher" "$test_root/materialized/media-watcher"
+plugin_directory="$test_root/materialized/media-watcher"
 cat > "$test_root/bin/noctalia" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -21,7 +24,16 @@ run_lifecycle() {
         XDG_CONFIG_HOME="$test_root/config" \
         XDG_DATA_HOME="$test_root/data" \
         NOCTALIA_CALL_LOG="$test_root/noctalia.log" \
-        bash "$repo_root/media-watcher/plugin_lifecycle.sh" "$@"
+        bash "$plugin_directory/plugin_lifecycle.sh" "$@"
+}
+
+run_managed_lifecycle() {
+    PATH="$test_root/bin:$PATH" \
+        HOME="$test_root/home" \
+        XDG_CONFIG_HOME="$test_root/config" \
+        XDG_DATA_HOME="$test_root/data" \
+        NOCTALIA_CALL_LOG="$test_root/noctalia.log" \
+        bash "$managed/plugin_lifecycle.sh" "$@"
 }
 
 run_lifecycle install >/dev/null
@@ -29,9 +41,15 @@ managed="$test_root/data/noctalia-media-watcher/plugin-integration"
 test -x "$managed/install.sh"
 test -x "$managed/uninstall.sh"
 test -x "$managed/plugin_lifecycle.sh"
+test -x "$managed/integration/install.sh"
+test -x "$managed/integration/uninstall.sh"
+test -x "$managed/integration/vlc-launch-config.sh"
+test -f "$managed/integration/vlc/media_watcher.lua"
+test -f "$managed/integration/vlc/media_watcher_state.lua"
 test -f "$test_root/data/vlc/lua/intf/media_watcher.lua"
 test -f "$test_root/config/noctalia-media-watcher/media-watcher.conf"
 test -f "$test_root/config/noctalia-media-watcher/media-watcher-state.json"
+run_managed_lifecycle install >/dev/null
 
 printf 'preserve config\n' > "$test_root/config/noctalia-media-watcher/media-watcher.conf"
 printf 'preserve history\n' > "$test_root/config/noctalia-media-watcher/media-watcher-state.json"

@@ -20,9 +20,20 @@ copy_bundle() {
     install -m 0755 "$source_root/install.sh" "$managed_directory/install.sh"
     install -m 0755 "$source_root/uninstall.sh" "$managed_directory/uninstall.sh"
     install -m 0755 "$source_root/vlc-launch-config.sh" "$managed_directory/vlc-launch-config.sh"
-    install -m 0755 "$script_directory/plugin_lifecycle.sh" "$managed_directory/plugin_lifecycle.sh"
+    if [[ "$script_directory" != "$managed_directory" ]]; then
+        install -m 0755 "$script_directory/plugin_lifecycle.sh" "$managed_directory/plugin_lifecycle.sh"
+    fi
     install -m 0644 "$source_root/vlc/media_watcher.lua" "$managed_directory/vlc/media_watcher.lua"
     install -m 0644 "$source_root/vlc/media_watcher_state.lua" "$managed_directory/vlc/media_watcher_state.lua"
+
+    if [[ "$source_root" != "$managed_directory/integration" ]]; then
+        install -d "$managed_directory/integration/vlc"
+        install -m 0755 "$source_root/install.sh" "$managed_directory/integration/install.sh"
+        install -m 0755 "$source_root/uninstall.sh" "$managed_directory/integration/uninstall.sh"
+        install -m 0755 "$source_root/vlc-launch-config.sh" "$managed_directory/integration/vlc-launch-config.sh"
+        install -m 0644 "$source_root/vlc/media_watcher.lua" "$managed_directory/integration/vlc/media_watcher.lua"
+        install -m 0644 "$source_root/vlc/media_watcher_state.lua" "$managed_directory/integration/vlc/media_watcher_state.lua"
+    fi
 }
 
 remove_bundle() {
@@ -32,8 +43,15 @@ remove_bundle() {
         "$managed_directory/vlc-launch-config.sh" \
         "$managed_directory/plugin_lifecycle.sh" \
         "$managed_directory/vlc/media_watcher.lua" \
-        "$managed_directory/vlc/media_watcher_state.lua"
+        "$managed_directory/vlc/media_watcher_state.lua" \
+        "$managed_directory/integration/install.sh" \
+        "$managed_directory/integration/uninstall.sh" \
+        "$managed_directory/integration/vlc-launch-config.sh" \
+        "$managed_directory/integration/vlc/media_watcher.lua" \
+        "$managed_directory/integration/vlc/media_watcher_state.lua"
     rmdir "$managed_directory/vlc" 2>/dev/null || true
+    rmdir "$managed_directory/integration/vlc" 2>/dev/null || true
+    rmdir "$managed_directory/integration" 2>/dev/null || true
     rmdir "$managed_directory" 2>/dev/null || true
 }
 
@@ -43,7 +61,14 @@ case "${1:-}" in
             printf 'Usage: %s install | uninstall [--remove-data]\n' "${0##*/}" >&2
             exit 2
         fi
-        source_root="$(cd -- "$script_directory/.." && pwd)"
+        source_root="$script_directory/integration"
+        if [[ ! -d "$source_root" && "$script_directory" == "$managed_directory" ]]; then
+            source_root="$managed_directory/integration"
+        fi
+        if [[ ! -d "$source_root" ]]; then
+            printf 'The plugin package is missing its VLC integration bundle.\n' >&2
+            exit 1
+        fi
         copy_bundle "$source_root"
         "$managed_directory/install.sh"
         ;;
