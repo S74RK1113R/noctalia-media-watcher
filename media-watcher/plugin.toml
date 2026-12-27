@@ -15,16 +15,76 @@ description_key = "settings.folders.description"
 default = []
 advanced = true
 
+[[setting]]
+key = "folder_1"
+type = "folder"
+label_key = "settings.folder_1.label"
+description_key = "settings.folder_1.description"
+default = ""
+
+[[setting]]
+key = "folder_2"
+type = "folder"
+label_key = "settings.folder_2.label"
+description_key = "settings.folder_2.description"
+default = ""
+
+[[setting]]
+key = "folder_3"
+type = "folder"
+label_key = "settings.folder_3.label"
+description_key = "settings.folder_3.description"
+default = ""
+
+[[setting]]
+key = "folder_4"
+type = "folder"
+label_key = "settings.folder_4.label"
+description_key = "settings.folder_4.description"
+default = ""
+
+[[setting]]
+key = "folder_5"
+type = "folder"
+label_key = "settings.folder_5.label"
+description_key = "settings.folder_5.description"
+default = ""
+
+[[setting]]
+key = "folder_6"
+type = "folder"
+label_key = "settings.folder_6.label"
+description_key = "settings.folder_6.description"
+default = ""
+
+[[setting]]
+key = "folder_7"
+type = "folder"
+label_key = "settings.folder_7.label"
+description_key = "settings.folder_7.description"
+default = ""
+
+[[setting]]
+key = "folder_8"
+type = "folder"
+label_key = "settings.folder_8.label"
+description_key = "settings.folder_8.description"
+default = ""
+
+[[setting]]
+key = "folder_9"
+type = "folder"
+label_key = "settings.folder_9.label"
+description_key = "settings.folder_9.description"
+default = ""
+
+[[setting]]
+key = "folder_10"
+type = "folder"
+label_key = "settings.folder_10.label"
+description_key = "settings.folder_10.description"
+default = ""
+
 [[service]]
 id = "watcher"
 entry = "service.luau"
-
-[[panel]]
-id = "folder-manager"
-entry = "folder_panel.luau"
-width = 760
-height = 560
-
-[[widget]]
-id = "folder-manager-widget"
-entry = "folder_widget.luau"

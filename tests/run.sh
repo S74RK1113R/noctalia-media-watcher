@@ -11,10 +11,7 @@ cd "$repo_root"
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua
-lua tests/folder_panel_test.lua
-lua tests/folder_widget_test.lua
 luac -p media-watcher/media_watcher_logic.luau media-watcher/service.luau
-luac -p media-watcher/folder_panel.luau media-watcher/folder_widget.luau
 luac -p vlc/media_watcher_state.lua vlc/media_watcher.lua
 python3 - <<'PY'
 import json
@@ -22,6 +19,8 @@ import tomllib
 
 with open("media-watcher/plugin.toml", "rb") as file:
     manifest = tomllib.load(file)
+with open("media-watcher/translations/en.json", encoding="utf-8") as file:
+    translations = json.load(file)
 with open("catalog.toml", "rb") as file:
     catalog = tomllib.load(file)
 plugin = catalog["plugin"][0]
@@ -32,20 +31,18 @@ assert plugin["version"] == manifest["version"]
 assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
-assert manifest["setting"][0]["type"] == "string_list"
-assert manifest["setting"][0]["advanced"] is True
-assert "shortcut" not in manifest
-assert manifest["widget"][0]["entry"] == "folder_widget.luau"
-assert manifest["panel"][0]["entry"] == "folder_panel.luau"
-entry_ids = [
-    entry["id"]
-    for kind in ("service", "panel", "widget", "shortcut")
-    for entry in manifest.get(kind, [])
-]
-assert len(entry_ids) == len(set(entry_ids)), f"plugin entry IDs must be unique: {entry_ids}"
+folder_settings = [setting for setting in manifest["setting"] if setting["key"].startswith("folder_")]
+expected_folder_keys = {f"folder_{index}" for index in range(1, 11)}
+assert {setting["key"] for setting in folder_settings} == expected_folder_keys
+assert all(setting["type"] == "folder" for setting in folder_settings)
+for setting in folder_settings:
+    for translation_key in (setting["label_key"], setting["description_key"]):
+        translation = translations
+        for part in translation_key.split("."):
+            translation = translation.get(part) if isinstance(translation, dict) else None
+        assert isinstance(translation, str), f"missing translation: {translation_key}"
+assert not any(kind in manifest for kind in ("panel", "widget", "shortcut"))
 assert __import__("os").path.isdir("media-watcher")
-with open("media-watcher/translations/en.json", encoding="utf-8") as file:
-    json.load(file)
 print("Noctalia source catalog and manifest checks passed")
 PY
 

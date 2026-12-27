@@ -1,8 +1,18 @@
 {
   "settings": {
     "folders": {
-      "label": "Legacy folder list",
-      "description": "Previous folder settings are imported by the Media Watcher folder manager. Use its Control Center shortcut to manage folders."
-    }
+      "label": "Legacy folder list (migration)",
+      "description": "Previously configured paths are preserved here. Choose them in the numbered folder fields, then clear this legacy list."
+    },
+    "folder_1": { "label": "Series folder 1", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_2": { "label": "Series folder 2", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_3": { "label": "Series folder 3", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_4": { "label": "Series folder 4", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_5": { "label": "Series folder 5", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_6": { "label": "Series folder 6", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_7": { "label": "Series folder 7", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_8": { "label": "Series folder 8", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_9": { "label": "Series folder 9", "description": "Choose a series folder. Final folder names must be unique." },
+    "folder_10": { "label": "Series folder 10", "description": "Choose a series folder. Final folder names must be unique." }
   }
 }

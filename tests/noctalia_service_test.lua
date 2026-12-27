@@ -2,10 +2,16 @@ package.preload["./media_watcher_logic.luau"] = function()
     return dofile("media-watcher/media_watcher_logic.luau")
 end
 
-local config = { folders = {
+local legacyFolders = {
     "/home/test/Series/Drama/",
     "/home/test/Series/Comedy",
-} }
+}
+local config = {
+    folders = legacyFolders,
+    folder_1 = "/home/test/Series/Drama",
+    folder_2 = "/home/test/Series/Comedy",
+}
+local persistedConfig = { schema_version = 2, folders = legacyFolders }
 local history = {
     ["/home/test/Series/Drama"] = { last_chapter = "S01E01.mkv" },
 }
@@ -17,6 +23,8 @@ local notifications = {}
 local logs = {}
 local subscriber = nil
 local clients = {}
+local writeFails = false
+local renameFails = false
 
 noctalia = {
     getenv = function() return nil end,
@@ -26,12 +34,12 @@ noctalia = {
     end,
     json = {
         encode = function(value)
-            assert(#value.folders == #config.folders, "folder settings are exported")
+            persistedConfig = value
             return "CONFIG"
         end,
         decode = function(contents)
             if contents == "CONFIG" then
-                return { schema_version = 2, folders = config.folders }
+                return persistedConfig
             end
             if contents == "STATE" then
                 return history
@@ -43,10 +51,16 @@ noctalia = {
         end,
     },
     writeFile = function(path, contents)
+        if writeFails then
+            return false, "simulated write failure"
+        end
         files[path] = contents
         return true
     end,
     renameFile = function(from, to)
+        if renameFails then
+            return false, "simulated rename failure"
+        end
         files[to] = files[from]
         files[from] = nil
         return true
@@ -81,7 +95,10 @@ noctalia = {
 }
 
 dofile("media-watcher/service.luau")
-assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "service reads without replacing folder-manager configuration")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "service writes the shared folder configuration")
+assert(#persistedConfig.folders == 2, "native folder settings and legacy entries are deduplicated")
+assert(persistedConfig.folders[1] == "/home/test/Series/Drama", "folder settings are normalized before export")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] == "STATE", "folder settings do not modify playback history")
 assert(type(subscriber) == "function", "Hyprland event callback is registered")
 
 subscriber("openwindow", "0x1,1,Luciole,Drama - Luciole")
@@ -102,9 +119,41 @@ subscriber("windowtitlev2", "0x4,Drama - Luciole")
 assert(#notifications == 3, "unknown title-event windows are classified through Hyprland clients")
 
 history["/home/test/Series/Comedy"] = { last_chapter = "S02E01.mkv" }
-config.folders = { "/home/test/Series/Comedy" }
+config.folders = {}
+config.folder_1 = "/home/test/Series/Comedy"
+config.folder_2 = ""
+onConfigChanged()
+assert(#persistedConfig.folders == 1, "native folder settings replace cleared legacy folders")
+assert(persistedConfig.folders[1] == "/home/test/Series/Comedy", "updated native folder setting is exported")
 subscriber("openwindow", "0x5,1,Luciole,Comedy - Luciole")
 assert(#notifications == 4, "the service reloads folders saved by the manager panel")
 assert(notifications[4].body == "S02E01.mkv", "updated folder settings use the shared history")
+
+local savedConfigContents = files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"]
+config.folder_1 = "/mnt/archive/Drama"
+config.folder_2 = "/mnt/other/Drama"
+onConfigChanged()
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedConfigContents, "duplicate final names do not replace saved config")
+assert(logs[#logs]:find("unique final names", 1, true) ~= nil, "duplicate final names are logged")
+
+config.folder_1 = "/home/test/Series/Comedy"
+config.folder_2 = ""
+writeFails = true
+onConfigChanged()
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedConfigContents, "write failures preserve saved folder config")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] == "STATE", "write failures preserve playback history")
+writeFails = false
+
+renameFails = true
+onConfigChanged()
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == savedConfigContents, "rename failures preserve saved folder config")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf.tmp"] == nil, "rename failures clean up the temporary config")
+renameFails = false
+
+config.folder_1 = ""
+config.folder_2 = ""
+onConfigChanged()
+assert(#persistedConfig.folders == 0, "clearing all native fields clears the saved folder config")
+assert(files["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] == "STATE", "clearing folders preserves playback history")
 
 print("Noctalia service test passed")

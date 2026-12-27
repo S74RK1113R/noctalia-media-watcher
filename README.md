@@ -30,7 +30,7 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
    Replace `YOUR_REPOSITORY_URL` with the private repository URL. Noctalia's documented Git source accepts a repository location but does not document a branch/ref setting; use the path source to test this checkout before its catalog is on the revision Noctalia fetches. Git source operations are non-interactive, so configure a working SSH or Git credential helper first.
 
-3. In the bar settings, use **Add widget** to add **Media Watcher**. Click its folder icon to open the manager. Use **Add another folder** to make a row and **Choose folder** to open the picker. The manager temporarily closes while the picker is open and returns when it finishes. Each selection is saved immediately. Folder names at the end of the paths must be unique.
+3. Open **Noctalia → Settings → Plugins**, select the gear on **Media Watcher**, and use the ten **Series folder** fields to choose folders with Noctalia's native picker. Folder names at the end of the paths must be unique. Existing paths stay in **Legacy folder list (migration)** until you select them in the numbered fields and clear that legacy list.
 
 4. Close any already-running VLC instance, then launch VLC with the additional Lua interface:
 
@@ -44,7 +44,7 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
 | File | Owner | Contents |
 | --- | --- | --- |
-| `~/.config/noctalia-media-watcher/media-watcher.conf` | Noctalia folder-manager panel | JSON object with the configured folder paths |
+| `~/.config/noctalia-media-watcher/media-watcher.conf` | Noctalia service, from plugin folder settings | JSON object with the configured folder paths |
 | `~/.config/noctalia-media-watcher/media-watcher-state.json` | VLC Lua interface | JSON object keyed by full folder path; each value contains `last_chapter` |
 
 The Noctalia source repository is indexed by `catalog.toml`; its `media-watcher/` plugin directory matches the `s74rk1113r/media-watcher` plugin ID. Noctalia handles source discovery, plugin activation, and updates. A path source reads this checkout without Git operations; a Git source fetches the repository. `install.sh` does not copy a second local Noctalia plugin.
@@ -71,12 +71,12 @@ Example history:
 
 An absent history entry means no episode has been recorded, so Noctalia sends no notification. VLC updates history only after playback starts and only for local files inside a configured folder. The exact filename, including its extension, is stored.
 
-The folder-manager panel writes `media-watcher.conf`, which is shared with VLC. When `XDG_CONFIG_HOME` is set, both components use it instead of `~/.config`.
+The Noctalia service synchronizes the ten native plugin folder settings to `media-watcher.conf`, which VLC reads. The legacy folder-list setting is retained for migration. When `XDG_CONFIG_HOME` is set, both components use it instead of `~/.config`.
 
 ## Requirements and known limits
 
 - Noctalia Shell 5.6.0 or newer (plugin API 54), Hyprland, Luciole, and VLC with Lua interface support.
-- Zenity is needed for the panel's folder-picker button. Install it with the system package manager if it is missing; the plugin does not install system packages.
+- No external folder-picker helper is required; the plugin uses Noctalia's native folder settings.
 - Luciole must show the folder name in its window title. The default `show_folder_in_title` behavior satisfies this.
 - Two configured paths cannot end in the same folder name: Luciole's title does not provide the full path needed to distinguish them.
 - Hyprland `openwindow` detects new Luciole windows; `windowtitlev2` detects title-changing navigation. Activating a view that keeps the same title in an existing window may not produce an event or notification.
@@ -101,4 +101,4 @@ Run the local test suite with:
 tests/run.sh
 ```
 
-The suite uses isolated XDG directories for install/uninstall checks, mocks folder selection and persistence, and, when VLC is installed, verifies that VLC can discover and load the Lua interface without playing user media.
+The suite uses isolated XDG directories for install/uninstall checks, verifies native folder-setting synchronization and migration, and, when VLC is installed, verifies that VLC can discover and load the Lua interface without playing user media.

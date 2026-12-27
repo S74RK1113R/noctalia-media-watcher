@@ -18,36 +18,110 @@ local function log_error(message)
     noctalia.log("Media Watcher: " .. message)
 end
 
-local function load_configuration()
-    local contents = noctalia.readFile(configPath)
-    local storedFolders = {}
-    local schemaVersion = nil
+local function configured_folders()
+    local folders = {}
+    local seen = {}
+    local legacyFolders = noctalia.getConfig("folders")
 
-    if contents ~= nil then
-        local decodedSuccessfully, settings = pcall(noctalia.json.decode, contents)
-        if not decodedSuccessfully or type(settings) ~= "table" or type(settings.folders) ~= "table" then
-            log_error("the folder configuration is invalid JSON")
-            return false
+    local function add_folder(path)
+        if path == nil or (type(path) == "string" and path == "") then
+            return
         end
-        storedFolders = settings.folders
-        schemaVersion = settings.schema_version
-    end
-
-    if schemaVersion ~= 2 and #storedFolders == 0 then
-        local legacyFolders = noctalia.getConfig("folders")
-        if type(legacyFolders) == "table" and #legacyFolders > 0 then
-            storedFolders = legacyFolders
+        local normalized = logic.normalize_path(path)
+        local identity = normalized or path
+        if not seen[identity] then
+            seen[identity] = true
+            table.insert(folders, normalized or path)
         end
     end
 
-    local index, validationError = logic.index_folders(storedFolders)
+    if type(legacyFolders) == "table" then
+        for _, path in ipairs(legacyFolders) do
+            add_folder(path)
+        end
+    end
+
+    for index = 1, 10 do
+        add_folder(noctalia.getConfig("folder_" .. index))
+    end
+    return folders
+end
+
+local function atomic_write(path, contents)
+    local temporaryPath = path .. ".tmp"
+    local written, writeError = noctalia.writeFile(temporaryPath, contents)
+    if not written then
+        return false, writeError or "temporary file write failed"
+    end
+
+    local renamed, renameError = noctalia.renameFile(temporaryPath, path)
+    if not renamed then
+        noctalia.removeFile(temporaryPath)
+        return false, renameError or "temporary file rename failed"
+    end
+    return true
+end
+
+local function save_configuration(folders)
+    local index, validationError, normalized = logic.index_folders(folders)
     if index == nil then
         log_error(validationError)
         return false
     end
 
+    local encodedSuccessfully, contents = pcall(noctalia.json.encode, {
+        schema_version = 2,
+        folders = normalized,
+    })
+    if not encodedSuccessfully then
+        log_error("could not encode the configured folders: " .. tostring(contents))
+        return false
+    end
+
+    local directoryCreated, directoryError = noctalia.mkdirAll(dataDirectory)
+    if not directoryCreated then
+        log_error("could not create the configuration directory: " .. tostring(directoryError))
+        return false
+    end
+
+    local written, writeError = atomic_write(configPath, contents)
+    if not written then
+        log_error("could not save " .. configPath .. ": " .. tostring(writeError))
+        return false
+    end
+
     foldersByName = index
     return true
+end
+
+local function load_saved_configuration()
+    local contents = noctalia.readFile(configPath)
+    if contents == nil then
+        foldersByName = {}
+        return true
+    end
+
+    local decodedSuccessfully, settings = pcall(noctalia.json.decode, contents)
+    if not decodedSuccessfully or type(settings) ~= "table" or type(settings.folders) ~= "table" then
+        log_error("the folder configuration is invalid JSON")
+        return false
+    end
+
+    local index, validationError = logic.index_folders(settings.folders)
+    if index == nil then
+        log_error(validationError)
+        return false
+    end
+    foldersByName = index
+    return true
+end
+
+local function load_configuration(useSettings)
+    local selectedFolders = configured_folders()
+    if #selectedFolders > 0 or useSettings then
+        return save_configuration(selectedFolders)
+    end
+    return load_saved_configuration()
 end
 
 local function read_state()
@@ -65,9 +139,6 @@ local function read_state()
 end
 
 local function notify_for_title(title)
-    if not load_configuration() then
-        return
-    end
     local folder = logic.folder_for_title(title, foldersByName)
     if folder == nil then
         return
@@ -196,7 +267,7 @@ local function handle_event(event, data)
     end
 end
 
-load_configuration()
+load_configuration(false)
 
 if noctalia.compositor.name() ~= "hyprland" then
     log_error("Hyprland is required for Luciole folder detection")
@@ -212,5 +283,5 @@ end
 refresh_clients()
 
 function onConfigChanged()
-    load_configuration()
+    load_configuration(true)
 end

@@ -26,17 +26,16 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 
 ### S4 — Folder picker interface
 - Preserve support for multiple configured series folders while allowing each folder path to be chosen with a graphical folder picker instead of copied manually.
-- Provide a button to add another folder row and a per-row folder-selection button; successful selections persist to the shared folder configuration.
-- Expose the custom folder manager through a Noctalia bar widget that can be added alongside the user's existing bar widgets; it must not require a Control Center shortcut slot.
-- Open the folder picker in front of the folder-manager interface.
-- Hide the panel while the external picker is open and reopen it when the picker finishes.
-- Keep duplicate final-folder-name validation; canceling or failing to open the picker must not change the saved folder list.
+- Provide ten fixed Noctalia plugin settings of type `folder`, each with the native folder-selection button.
+- Keep the folder configuration in the plugin settings page; do not require a bar widget or Control Center shortcut.
+- Persist the configured paths to the shared folder configuration without changing episode history.
+- Keep duplicate final-folder-name validation.
 
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
-- T4 — S4: Add a multi-folder manager panel and helper-backed folder picker; route inline; status: partial (unique manifest IDs verified; live Noctalia/Zenity behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (external picker execution); commits: `2a12127`, `f50ea15`, `1a8dcd0`.
+- T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, pending.
 
 ## Log
 ### L1 — Original request
@@ -116,3 +115,14 @@ Renamed the widget entry to `folder-manager-widget` and added a manifest test re
 
 ### L24 — Duplicate ID fix commit
 Committed the unique widget entry ID and regression assertion as `1a8dcd0` (`fix(noctalia): use a unique folder widget id`).
+
+### L25 — User-approved native plugin settings
+“Noctalia’s plugin settings cannot embed a custom dynamic folder list. Its native `folder` setting gives a picker for one path; `string_list` allows multiple paths but not a picker per row. Which tradeoff do you prefer?”
+
+“Fixed native fields”
+
+### L26 — Fixed folder-field count
+“10”
+
+### L27 — Native settings implementation and verification
+Added ten native `folder` plugin settings and retained the old list as an advanced migration field. The service merges old and new paths without duplicate exact paths, validates unique final names, and atomically writes the shared config; playback history remains unchanged. Removed the unused panel/widget entries and their helper-dependent code. Independent verifier and parent `tests/run.sh` passed. Manifest tests assert the exact ten setting keys, translations, and absence of panel/widget/shortcut entries. Live Noctalia settings behavior remains unverified.
