@@ -13,7 +13,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Do not publish the Git source or change user data in the live environment.
 
 ## Tasks
-- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: complete locally (independent isolated verification passed; live Noctalia/VLC not exercised); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commit: `5ff4259`.
+- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: partial (live custom-source removal did not clean VLC/helper/config/history; root cause and host-side route unresolved); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commit: `5ff4259`.
 
 ## Log
 ### L1 — Original request
@@ -32,3 +32,6 @@ The verifier's isolated probes passed: activation staged the helper and enabled 
 
 ### L5 — S1 work-unit commit
 Committed the lifecycle integration, optional data setting, helper bundle, docs, and isolated tests as `5ff4259` (`feat(noctalia): manage VLC through plugin lifecycle`). No push was performed.
+
+### L6 — Live local-source removal probe
+With the user's authorization, re-added local source `media-watcher-dev`, enabled `s74rk1113r/media-watcher`, and removed the source using Noctalia's source-removal command. Noctalia then listed neither the source nor plugin, but the persistent helper, all three VLC integration artifacts, shared configuration, and episode history remained. No user data was changed by the investigation after the failed cleanup. This shows that the source-removal path did not complete the lifecycle cleanup; whether Noctalia skipped `onExit("uninstall")` or the detached helper failed is not observable from the command result. The exact one-click flow remains partial; next route is to establish whether the Noctalia host can provide/await a plugin-uninstall action. A live Noctalia log query returned no matching entries.
