@@ -1,6 +1,6 @@
 id = "s74rk1113r/media-watcher"
 name = "Media Watcher"
-version = "0.1.0"
+version = "0.1.2"
 plugin_api = 54
 author = "s74rk1113r"
 license = "MIT"

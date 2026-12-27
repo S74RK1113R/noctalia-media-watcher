@@ -54,6 +54,7 @@ assert manifest["id"] == "s74rk1113r/media-watcher"
 assert manifest["author"] == "s74rk1113r"
 assert plugin["id"] == manifest["id"]
 assert plugin["version"] == manifest["version"]
+assert manifest["version"] == "0.1.2"
 assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
