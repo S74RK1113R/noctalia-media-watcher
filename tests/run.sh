@@ -25,12 +25,11 @@ if ! cmp -s LICENSE media-watcher/integration/LICENSE; then
 fi
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
-mkdir -p "$scratch/mpv/config/noctalia-media-watcher" "$scratch/mpv/scripts"
+mkdir -p "$scratch/mpv/config/noctalia-media-watcher" "$scratch/mpv/config/mpv/scripts"
 printf CONFIG > "$scratch/mpv/config/noctalia-media-watcher/media-watcher.conf"
 printf STATE > "$scratch/mpv/config/noctalia-media-watcher/media-watcher-state.json"
-cp vlc/media_watcher_state.lua "$scratch/mpv/scripts/media_watcher_state.lua"
+cp vlc/media_watcher_state.lua "$scratch/mpv/config/mpv/scripts/media_watcher_state.lua"
 MEDIA_WATCHER_TEST_ROOT="$scratch/mpv" \
-    MPV_SCRIPT_TEST_DIRECTORY="$scratch/mpv/scripts" \
     MEDIA_WATCHER_REPO_ROOT="$repo_root" \
     XDG_CONFIG_HOME="$scratch/mpv/config" \
     lua tests/mpv_integration_test.lua
