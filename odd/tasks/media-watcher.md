@@ -50,7 +50,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, `4129e94`.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
 - T5 — S5: Add Spanish plugin settings and notification translations; route inline; status: partial (translation keys and notification locale behavior verified; live Noctalia locale rendering remains unverified); Risk: none; commit: `4a2aeb1`.
-- T6 — S6: Add opt-in uninstall data cleanup and verify preserve/reinstall behavior; route inline; status: complete locally (Noctalia reset tested through isolated IPC stub; live IPC not exercised); Risk: item 1 (deletes non-rebuildable episode history when explicitly requested); commit: pending.
+- T6 — S6: Add opt-in uninstall data cleanup and verify preserve/reinstall behavior; route inline; status: complete locally (Noctalia reset tested through isolated IPC stub; live IPC not exercised); Risk: item 1 (deletes non-rebuildable episode history when explicitly requested); commit: `2eb2072`.
 
 ## Log
 ### L1 — Original request
@@ -200,3 +200,6 @@ The uninstaller currently preserves `media-watcher.conf` and `media-watcher-stat
 
 ### L42 — S6 verification and durable regression probes
 The independent verifier confirmed on isolated candidate/baseline copies that default uninstall preserves config/history byte-for-byte and reinstall reuses them; baseline and candidate default-uninstall output matched. With `--remove-data`, the candidate reset `folders` and `folder_1` through `folder_10` to their defaults, deleted only the two shared files and removed the now-empty directory, while preserving an unrelated sibling file. A failed reset kept both shared-file hashes unchanged; an unknown flag exited 2 without changing them. Parent added these probes to `tests/install_test.sh`; `tests/run.sh` and `git diff --check` pass. Live Noctalia IPC was not invoked because it would mutate the user's running settings. S1-S5 live Noctalia/VLC behavior remains unverified as already recorded.
+
+### L43 — S6 work-unit commit
+Committed the opt-in data purge, failure-safe regression probes, and uninstall documentation as `2eb2072` (`feat(uninstall): add optional data cleanup`). No push was performed.
