@@ -50,7 +50,7 @@ vlc = {
             return "playing"
         end,
     },
-    player = {
+    input = {
         item = function()
             return {
                 uri = function()

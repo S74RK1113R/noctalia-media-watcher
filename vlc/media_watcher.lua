@@ -126,7 +126,7 @@ function main()
     while true do
         local status = vlc.playlist.status()
         if status == "playing" then
-            local item = vlc.player.item()
+            local item = vlc.input.item()
             local uri = item and item:uri() or nil
             if uri ~= nil and uri ~= lastUri then
                 lastUri = uri
