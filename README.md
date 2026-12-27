@@ -79,13 +79,13 @@ The Noctalia service synchronizes the ten native plugin folder settings to `medi
 
 ## Uninstall
 
-Run:
+By default, the uninstaller removes the VLC integration while preserving the shared folder configuration, episode history, and Noctalia folder settings. To also clear this plugin's saved folder settings and episode data, run:
 
 ```sh
-./uninstall.sh
+./uninstall.sh --remove-data
 ```
 
-The uninstaller removes only the VLC interface files managed by this project. It restores the VLC launch options it added only when those options have not since been changed; later user edits are preserved. It also preserves `media-watcher.conf` and `media-watcher-state.json` and does not remove the Noctalia plugin or its source. Disable or remove the plugin through **Noctalia → Settings → Plugins** when you no longer want it.
+The `--remove-data` option clears only the `s74rk1113r/media-watcher` Noctalia setting overrides, `media-watcher.conf`, and `media-watcher-state.json`; it removes the shared config directory if it is empty. The Noctalia shell must be running so its `config-set` IPC can reset the plugin settings. If that reset fails, the shared files are retained and the command can be retried. Neither mode removes the Noctalia plugin or its source; manage those through **Noctalia → Settings → Plugins**. The uninstaller restores only VLC launch options it added when they have not since been changed, preserving later user edits.
 
 ## Checks
 

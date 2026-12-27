@@ -4,6 +4,37 @@ set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+remove_data=false
+
+case "${1:-}" in
+    "")
+        if [[ "$#" -ne 0 ]]; then
+            printf 'Usage: %s [--remove-data]\n' "${0##*/}" >&2
+            exit 2
+        fi
+        ;;
+    --remove-data)
+        if [[ "$#" -ne 1 ]]; then
+            printf 'Usage: %s [--remove-data]\n' "${0##*/}" >&2
+            exit 2
+        fi
+        remove_data=true
+        ;;
+    -h|--help)
+        if [[ "$#" -ne 1 ]]; then
+            printf 'Usage: %s [--remove-data]\n' "${0##*/}" >&2
+            exit 2
+        fi
+        printf 'Usage: %s [--remove-data]\n' "${0##*/}"
+        printf 'By default, preserve Media Watcher configuration and episode history.\n'
+        printf "With --remove-data, also clear this plugin's Noctalia folder settings and shared data files.\n"
+        exit 0
+        ;;
+    *)
+        printf 'Unknown option: %s\nUsage: %s [--remove-data]\n' "$1" "${0##*/}" >&2
+        exit 2
+        ;;
+esac
 
 for directory in "$config_home" "$data_home"; do
     if [[ "$directory" != /* ]]; then
@@ -16,6 +47,45 @@ vlc_interface_directory="$data_home/vlc/lua/intf"
 vlc_module_directory="$vlc_interface_directory/modules"
 vlc_marker="$vlc_interface_directory/.media-watcher-managed"
 config_directory="$config_home/noctalia-media-watcher"
+config_file="$config_directory/media-watcher.conf"
+state_file="$config_directory/media-watcher-state.json"
+
+reset_noctalia_settings() {
+    if ! command -v noctalia >/dev/null 2>&1; then
+        printf 'Cannot clear Noctalia plugin settings: the noctalia command is unavailable.\n' >&2
+        return 1
+    fi
+
+    local setting value
+    for setting in folders folder_{1..10}; do
+        if [[ "$setting" == "folders" ]]; then
+            value='[]'
+        else
+            value='""'
+        fi
+        if ! noctalia msg config-set "plugin_settings.\"s74rk1113r/media-watcher\".$setting" "$value" >/dev/null; then
+            printf 'Could not clear Noctalia setting %s; shared configuration and history were retained.\n' "$setting" >&2
+            return 1
+        fi
+    done
+}
+
+if [[ "$remove_data" == true ]]; then
+    if [[ -L "$config_directory" ]]; then
+        printf 'Refusing to remove data through a symlinked configuration directory: %s\n' "$config_directory" >&2
+        exit 1
+    fi
+    for file in "$config_file" "$state_file"; do
+        if [[ -L "$file" ]]; then
+            printf 'Refusing to remove a symlinked data file: %s\n' "$file" >&2
+            exit 1
+        fi
+        if [[ -e "$file" && ! -f "$file" ]]; then
+            printf 'Refusing to remove a non-file data path: %s\n' "$file" >&2
+            exit 1
+        fi
+    done
+fi
 
 verify_shared_marker() {
     local directory="$1"
@@ -71,5 +141,15 @@ if [[ -f "$vlc_marker" ]]; then
     rmdir "$vlc_interface_directory" 2>/dev/null || true
 fi
 
-printf 'Removed the VLC Lua interface and restored installer-owned launch settings where unchanged. Shared configuration and episode history were preserved.\n'
+if [[ "$remove_data" == true ]]; then
+    if ! reset_noctalia_settings; then
+        printf 'VLC integration was removed, but shared data remains. Resolve the Noctalia settings issue and retry with --remove-data.\n' >&2
+        exit 1
+    fi
+    rm -f "$config_file" "$state_file"
+    rmdir "$config_directory" 2>/dev/null || true
+    printf 'Removed the VLC interface, cleared Media Watcher Noctalia folder settings, and deleted shared configuration and episode history.\n'
+else
+    printf 'Removed the VLC Lua interface and restored installer-owned launch settings where unchanged. Shared configuration and episode history were preserved.\n'
+fi
 printf 'Manage the Noctalia plugin from Settings → Plugins; uninstalling VLC integration does not remove it.\n'

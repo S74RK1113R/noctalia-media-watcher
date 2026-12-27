@@ -22,7 +22,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 ### S3 — Installation, removal, and guidance
 - Package the Noctalia plugin so it can be added from Noctalia Settings → Plugins as a private Git source and enabled in the plugin list.
 - Keep installation of the VLC Lua integration separate from Noctalia's plugin-source management.
-- Provide `uninstall.sh` that removes only this project's installed VLC files, does not remove media, preserves configuration/history, and does not remove a plugin managed by Noctalia's source manager.
+- Provide `uninstall.sh` that removes only this project's installed VLC files, does not remove media, and preserves configuration/history by default; it does not remove a plugin managed by Noctalia's source manager.
 - Have installation enable the tracking interface for normal VLC launches without overwriting unrelated VLC preferences; uninstall restores only settings this installer added, while preserving subsequent user edits.
 - Document setup, compatibility assumptions, operation, and uninstall behavior for both Noctalia's source manager and VLC.
 
@@ -37,12 +37,20 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Add Spanish translations alongside English for the plugin's native folder-setting labels and descriptions.
 - Translate the last-watched-episode notification title using Noctalia's active plugin locale.
 
+### S6 — Optional complete data removal
+- Keep `./uninstall.sh` non-destructive by default: preserve the shared folder configuration, episode history, and Noctalia plugin folder settings.
+- Support `./uninstall.sh --remove-data` to clear only this plugin's Noctalia folder settings, `media-watcher.conf`, and `media-watcher-state.json`; remove the shared config directory when it is empty, without deleting unrelated user files or Noctalia settings.
+- If clearing Noctalia settings fails, stop and preserve the shared config and history so the user can retry.
+- Verify that a default uninstall followed by install preserves and reuses the existing configuration and episode history.
+- Assumption: removing data does not disable the plugin or remove its Noctalia source; those remain managed separately by Noctalia.
+
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config and actual VLC synthetic playback verified; user's live Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, `4129e94`, `ea7666c`, `2335ca3`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, `4129e94`.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
 - T5 — S5: Add Spanish plugin settings and notification translations; route inline; status: partial (translation keys and notification locale behavior verified; live Noctalia locale rendering remains unverified); Risk: none; commit: `4a2aeb1`.
+- T6 — S6: Add opt-in uninstall data cleanup and verify preserve/reinstall behavior; route inline; status: complete locally (Noctalia reset tested through isolated IPC stub; live IPC not exercised); Risk: item 1 (deletes non-rebuildable episode history when explicitly requested); commit: pending.
 
 ## Log
 ### L1 — Original request
@@ -178,3 +186,17 @@ Added `translations/es.json` for all native folder-setting labels/descriptions a
 
 ### L38 — Spanish localization work-unit commit
 Committed Spanish settings/notification translations and locale tests as `4a2aeb1` (`feat(noctalia): add Spanish translations`). No push was performed.
+
+### L39 — Spanish localization task-document commit
+Recorded S5 and its implementation commit in `2d554b1` (`docs(odd): record Spanish translation work`).
+
+### L40 — User-reported uninstall and reinstall behavior
+“Mira quedan cosas que quiero corregir. Desinstale el plugin con uninstall.sh, y quite la fuente en noctalia del plugin. Quedaron los archivos de configuración, Volvi a instalar y me aprece todo configurado, tanto la configuración de noctalia como el archivo que registra los capitulos, abro la carpeta y no funciona. Entonces al desinstalar que se desinstalen lo archivos de configuración también (puede ser opcional que se desinstale) se se eligio desinstalar sin eliminar los archivos de configuración, como tecnicamente está todo configurado porque quedaron los archivos pos debería funcionar otra vez.”
+
+“Me parece bien tu propuesta, si tiene la flag remove-data que limpie todo me parece perfecto, incluso las carpetas donde guardamos la configuración para que no quede ni la carpeta vacia siquiera.”
+
+### L41 — Uninstall/reinstall diagnosis
+The uninstaller currently preserves `media-watcher.conf` and `media-watcher-state.json`; install only creates them when absent. The live state currently has five configured folders and three history entries, and the installed Lua interface includes playback-loop startup, but no VLC process was running during this check. Restarting VLC is necessary after reinstalling its interface files. No live playback failure was reproduced.
+
+### L42 — S6 verification and durable regression probes
+The independent verifier confirmed on isolated candidate/baseline copies that default uninstall preserves config/history byte-for-byte and reinstall reuses them; baseline and candidate default-uninstall output matched. With `--remove-data`, the candidate reset `folders` and `folder_1` through `folder_10` to their defaults, deleted only the two shared files and removed the now-empty directory, while preserving an unrelated sibling file. A failed reset kept both shared-file hashes unchanged; an unknown flag exited 2 without changing them. Parent added these probes to `tests/install_test.sh`; `tests/run.sh` and `git diff --check` pass. Live Noctalia IPC was not invoked because it would mutate the user's running settings. S1-S5 live Noctalia/VLC behavior remains unverified as already recorded.

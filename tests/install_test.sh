@@ -67,6 +67,87 @@ if grep -q '^lua-intf=' "$vlc_config_file"; then
 fi
 test ! -e "$launch_settings_file"
 
+"$repo_root/install.sh" >/dev/null
+test -f "$vlc_interface_dir/media_watcher.lua"
+python3 - "$config_file" "$state_file" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    assert json.load(file) == {"folders": ["/home/user/Series"]}
+with open(sys.argv[2], encoding="utf-8") as file:
+    assert json.load(file) == {"/home/user/Series": {"last_chapter": "Episode 01.mkv"}}
+PY
+"$repo_root/uninstall.sh" >/dev/null
+test -f "$config_file"
+test -f "$state_file"
+
+purge_config_home="$test_root/purge-config"
+purge_data_home="$test_root/purge-data"
+purge_bin="$test_root/purge-bin"
+purge_log="$test_root/noctalia-config-set.log"
+mkdir -p "$purge_bin"
+cat > "$purge_bin/noctalia" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${NOCTALIA_FAIL:-}" == "1" ]]; then
+    exit 1
+fi
+if [[ "$#" -ne 4 || "$1" != "msg" || "$2" != "config-set" ]]; then
+    exit 2
+fi
+printf '%s\t%s\n' "$3" "$4" >> "$NOCTALIA_CALL_LOG"
+SH
+chmod +x "$purge_bin/noctalia"
+XDG_CONFIG_HOME="$purge_config_home" XDG_DATA_HOME="$purge_data_home" \
+    "$repo_root/install.sh" >/dev/null
+purge_config_file="$purge_config_home/noctalia-media-watcher/media-watcher.conf"
+purge_state_file="$purge_config_home/noctalia-media-watcher/media-watcher-state.json"
+printf '{"folders":["/home/user/Series"]}\n' > "$purge_config_file"
+printf '{"/home/user/Series":{"last_chapter":"Episode 01.mkv"}}\n' > "$purge_state_file"
+purge_files_before="$(sha256sum "$purge_config_file" "$purge_state_file")"
+if XDG_CONFIG_HOME="$purge_config_home" XDG_DATA_HOME="$purge_data_home" \
+    "$repo_root/uninstall.sh" --bogus >/dev/null 2>&1; then
+    printf 'uninstaller accepted an unknown option\n' >&2
+    exit 1
+fi
+test "$purge_files_before" = "$(sha256sum "$purge_config_file" "$purge_state_file")"
+if PATH="$purge_bin:$PATH" NOCTALIA_CALL_LOG="$purge_log" NOCTALIA_FAIL=1 \
+    XDG_CONFIG_HOME="$purge_config_home" XDG_DATA_HOME="$purge_data_home" \
+    "$repo_root/uninstall.sh" --remove-data >/dev/null 2>&1; then
+    printf 'uninstaller unexpectedly continued after Noctalia settings reset failed\n' >&2
+    exit 1
+fi
+test "$purge_files_before" = "$(sha256sum "$purge_config_file" "$purge_state_file")"
+
+PATH="$purge_bin:$PATH" NOCTALIA_CALL_LOG="$purge_log" \
+    XDG_CONFIG_HOME="$purge_config_home" XDG_DATA_HOME="$purge_data_home" \
+    "$repo_root/uninstall.sh" --remove-data >/dev/null
+test ! -e "$purge_config_file"
+test ! -e "$purge_state_file"
+test ! -e "$purge_config_home/noctalia-media-watcher"
+test "$(wc -l < "$purge_log")" -eq 11
+grep -Fqx $'plugin_settings."s74rk1113r/media-watcher".folders\t[]' "$purge_log"
+for index in {1..10}; do
+    grep -Fqx $'plugin_settings."s74rk1113r/media-watcher".folder_'"$index"$'\t""' "$purge_log"
+done
+
+sentinel_config_home="$test_root/sentinel-config"
+sentinel_data_home="$test_root/sentinel-data"
+sentinel_log="$test_root/sentinel-noctalia-config-set.log"
+XDG_CONFIG_HOME="$sentinel_config_home" XDG_DATA_HOME="$sentinel_data_home" \
+    "$repo_root/install.sh" >/dev/null
+sentinel_directory="$sentinel_config_home/noctalia-media-watcher"
+printf '{"folders":[]}\n' > "$sentinel_directory/media-watcher.conf"
+printf '{}\n' > "$sentinel_directory/media-watcher-state.json"
+printf 'unrelated user data\n' > "$sentinel_directory/keep.txt"
+PATH="$purge_bin:$PATH" NOCTALIA_CALL_LOG="$sentinel_log" \
+    XDG_CONFIG_HOME="$sentinel_config_home" XDG_DATA_HOME="$sentinel_data_home" \
+    "$repo_root/uninstall.sh" --remove-data >/dev/null
+test ! -e "$sentinel_directory/media-watcher.conf"
+test ! -e "$sentinel_directory/media-watcher-state.json"
+grep -qx 'unrelated user data' "$sentinel_directory/keep.txt"
+
 changed_config_home="$test_root/changed-config"
 changed_data_home="$test_root/changed-data"
 mkdir -p "$changed_config_home/vlc"
