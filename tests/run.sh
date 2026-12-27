@@ -48,6 +48,8 @@ assert plugin["version"] == manifest["version"]
 assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
+assert all(setting["key"] != "folders" for setting in manifest["setting"])
+assert all("folders" not in translations["settings"] for translations in translations_by_locale.values())
 remove_data_setting = next(setting for setting in manifest["setting"] if setting["key"] == "remove_data_on_uninstall")
 assert remove_data_setting["type"] == "bool"
 assert remove_data_setting["default"] is False

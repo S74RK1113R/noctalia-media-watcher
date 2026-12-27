@@ -15,14 +15,6 @@ description_key = "settings.remove_data_on_uninstall.description"
 default = false
 
 [[setting]]
-key = "folders"
-type = "string_list"
-label_key = "settings.folders.label"
-description_key = "settings.folders.description"
-default = []
-advanced = true
-
-[[setting]]
 key = "folder_1"
 type = "folder"
 label_key = "settings.folder_1.label"

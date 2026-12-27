@@ -7,10 +7,6 @@
       "label": "Remove configuration and history when uninstalling",
       "description": "Also clear Media Watcher folder settings, shared configuration, and episode history when removing the enabled plugin. Off by default."
     },
-    "folders": {
-      "label": "Legacy folder list (migration)",
-      "description": "Previously configured paths are preserved here. Choose them in the numbered folder fields, then clear this legacy list."
-    },
     "folder_1": { "label": "Series folder 1", "description": "Choose a series folder. Final folder names must be unique." },
     "folder_2": { "label": "Series folder 2", "description": "Choose a series folder. Final folder names must be unique." },
     "folder_3": { "label": "Series folder 3", "description": "Choose a series folder. Final folder names must be unique." },

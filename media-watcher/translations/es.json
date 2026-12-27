@@ -7,10 +7,6 @@
       "label": "Eliminar configuración e historial al desinstalar",
       "description": "También borra los ajustes de carpetas de Media Watcher, la configuración compartida y el historial de episodios al eliminar el plugin activado. Está desactivado de forma predeterminada."
     },
-    "folders": {
-      "label": "Lista de carpetas anterior (migración)",
-      "description": "Las rutas configuradas anteriormente se conservan aquí. Selecciónalas en los campos numerados y luego borra esta lista antigua."
-    },
     "folder_1": { "label": "Carpeta de la serie 1", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
     "folder_2": { "label": "Carpeta de la serie 2", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
     "folder_3": { "label": "Carpeta de la serie 3", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },

@@ -2,17 +2,13 @@ package.preload["./media_watcher_logic.luau"] = function()
     return dofile("media-watcher/media_watcher_logic.luau")
 end
 
-local legacyFolders = {
-    "/home/test/Series/Drama/",
-    "/home/test/Series/Comedy",
-}
 local config = {
-    folders = legacyFolders,
+    folders = { "/home/test/Series/Legacy" },
     folder_1 = "/home/test/Series/Drama",
     folder_2 = "/home/test/Series/Comedy",
     remove_data_on_uninstall = false,
 }
-local persistedConfig = { schema_version = 2, folders = legacyFolders }
+local persistedConfig = { schema_version = 2, folders = {} }
 local history = {
     ["/home/test/Series/Drama"] = { last_chapter = "S01E01.mkv" },
 }
@@ -123,7 +119,7 @@ assert(lifecycleCalls[1][1] == "bash", "plugin lifecycle helper is launched with
 assert(lifecycleCalls[1][2] == "/home/test/noctalia/plugins/media-watcher/plugin_lifecycle.sh", "activation uses the plugin source helper")
 assert(lifecycleCalls[1][3] == "install", "activation installs the managed VLC integration")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "service writes the shared folder configuration")
-assert(#persistedConfig.folders == 2, "native folder settings and legacy entries are deduplicated")
+assert(#persistedConfig.folders == 2, "only the numbered folder settings are persisted")
 assert(persistedConfig.folders[1] == "/home/test/Series/Drama", "folder settings are normalized before export")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] == "STATE", "folder settings do not modify playback history")
 assert(type(subscriber) == "function", "Hyprland event callback is registered")

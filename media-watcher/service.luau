@@ -50,7 +50,6 @@ end
 local function configured_folders()
     local folders = {}
     local seen = {}
-    local legacyFolders = noctalia.getConfig("folders")
 
     local function add_folder(path)
         if path == nil or (type(path) == "string" and path == "") then
@@ -61,12 +60,6 @@ local function configured_folders()
         if not seen[identity] then
             seen[identity] = true
             table.insert(folders, normalized or path)
-        end
-    end
-
-    if type(legacyFolders) == "table" then
-        for _, path in ipairs(legacyFolders) do
-            add_folder(path)
         end
     end
 

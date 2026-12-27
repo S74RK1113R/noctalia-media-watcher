@@ -9,13 +9,15 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Implement the agreed local flow: after adding the repository as a Git source and enabling Media Watcher, Noctalia installs/enables the VLC tracking interface for ordinary VLC launches, while preserving unrelated VLC preferences and refusing unsafe conflicts.
 - The materialized plugin directory and staged helper bundle must each be self-contained for installation and cleanup; lifecycle helpers must not assume files outside their package.
 - Put the plugin README at the plugin directory root, outside `integration/`, so the add-on store can read it; the staged persistent helper must retain a README copy for repeat installation and cleanup.
+- When focus returns to Luciole from another application, show the configured folder's last watched chapter; repeated active-window events while Luciole remains focused must not duplicate the notification.
+- Remove the legacy `folders` Noctalia setting and its migration compatibility; numbered folder settings are the only plugin UI source for configured folders.
 - When an enabled plugin is removed, clean up only Media Watcher-owned VLC integration artifacts and the external cleanup helper.
 - Add a Noctalia setting, off by default, to opt into removing Media Watcher folder settings, shared configuration, and episode history on plugin removal. Without it, preserve data.
 - Plugin lifecycle cleanup must be idempotent and offer a documented/manual retry path. Lifecycle callbacks cannot clean up an already-disabled plugin; preserve the previously agreed limitation and document that `./uninstall.sh` remains the fallback.
 - Do not publish the Git source or change user data in the live environment.
 
 ## Tasks
-- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: partial (Git-materialized activation and persistent-helper reinstall fixed and independently verified; plugin trash cleanup remains unverified; full suite passed before bounded correction); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commits: `5ff4259`, pending correction.
+- T1 — S1: Integrate activation/removal lifecycle, optional data-removal setting, helper packaging, docs, and isolated regression tests; route: inline; status: partial (README moved and committed; focus-return notification and legacy-setting removal pass project tests; plugin trash cleanup remains unverified; independent legacy-setting probe confirmed stale value exclusion and persisted config shape but its custom notification assertion was inconclusive); Risk: item 1 (optional deletion of non-rebuildable episode history), item 3 (plugin settings/lifecycle contract), item 5 (application files and environment integration); commits: `5ff4259`, `50ee2f0`, `8af71bb`, `ea0d5f9`; pending local changes.
 
 ## Log
 ### L1 — Original request
@@ -58,3 +60,13 @@ Added the repository README and MIT license to the plugin package and to the sta
 “Ahora el readme sacalo de la carpeta integration y ponlo afuera que la tienda de complementos no lo puede leer desde la carpeta integration”
 
 Moved the add-on README to `media-watcher/README.md`, the plugin directory root, and changed helper staging to take its README from the plugin root (or the staged helper on repeat install). Removed the README from `media-watcher/integration/` and its staged integration copy. Added regression assertions for the location and staged content. The location test failed before the move; the first full run caught a same-file copy during staged-helper reinstall, fixed by skipping the copy when source and destination are identical. `tests/run.sh` and `git diff --check` then passed.
+
+### L12 — Return-to-Luciole notification
+“Ahora está sucediendo que yo instalo el plugin abro luciole abro un capítulo cierro vlc dentro de luciole le doy atras y vuelvo a entrar y no me notifica, pero cierro todo vuelvo a abrir luciole la carpeta y entonces si me notifica, eso lo podemos corregir, antes de responderme haz el commit de lo ultimo que configuramos”
+
+Committed the previously configured plugin-root README change as `ea0d5f9` before investigating this behavior, as requested. The notification service observed Luciole window creation and title changes but did not handle Hyprland `activewindow` events, so returning focus from VLC to an unchanged Luciole title could not trigger a notification. Added a focus-transition handler and tests: returning from another app notifies using the current configured folder; repeated active-window events while Luciole stays focused do not duplicate it. The regression assertion failed before implementation; `lua tests/noctalia_service_test.lua`, `tests/run.sh`, and `git diff --check` passed after the fix. This bug fix is local and uncommitted; the broader plugin-removal behavior remains unverified.
+
+### L13 — Remove unused legacy folder setting
+“Si hazlo porfa”
+
+Removed the old `folders` setting from the manifest and its English/Spanish translation strings, and stopped reading `noctalia.getConfig("folders")` in the service. Numbered `folder_1` through `folder_10` remain the only UI sources. Added a stale-value regression fixture plus manifest/translation assertions. RED was observed for both the service behavior and manifest check. `lua tests/noctalia_service_test.lua`, `tests/run.sh`, and `git diff --check` pass. Independent verification confirmed no setting or translation remains, stale paths are excluded, shared config contains only the numbered paths, and history bytes remain unchanged. Its custom configured-folder notification assertion failed in the harness and could not be established independently; the project service test, including configured-folder notifications, passes. No product defect was reproduced. Risk: item 3 (removing a plugin setting contract). This change remains uncommitted.
