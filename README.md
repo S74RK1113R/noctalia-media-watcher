@@ -4,15 +4,7 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
 ## Quick setup
 
-1. From this repository, install the VLC interface, enable it for normal VLC launches, and initialize the shared JSON files:
-
-   ```sh
-   ./install.sh
-   ```
-
-   The installer adds the tracking interface to VLC's extra interfaces while preserving other active interfaces. It creates the config and state JSON files only when they do not already exist. Noctalia's source manager installs and updates the Noctalia plugin separately.
-
-2. In **Noctalia → Settings → Plugins → Sources**, choose **Add source** and select one source type:
+1. In **Noctalia → Settings → Plugins → Sources**, choose **Add source** and select one source type:
 
    ```sh
    # Use this for the current local checkout (including an unmerged feature branch):
@@ -30,9 +22,9 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 
    Replace `YOUR_REPOSITORY_URL` with the private repository URL. Noctalia's documented Git source accepts a repository location but does not document a branch/ref setting; use the path source to test this checkout before its catalog is on the revision Noctalia fetches. Git source operations are non-interactive, so configure a working SSH or Git credential helper first.
 
-3. Open **Noctalia → Settings → Plugins**, select the gear on **Media Watcher**, and use the ten **Series folder** fields to choose folders with Noctalia's native picker. Folder names at the end of the paths must be unique. Existing paths stay in **Legacy folder list (migration)** until you select them in the numbered fields and clear that legacy list.
+2. Enabling the plugin installs the VLC tracking interface and configures normal VLC launches automatically. Open **Noctalia → Settings → Plugins**, select the gear on **Media Watcher**, and use the ten **Series folder** fields to choose folders with Noctalia's native picker. Folder names at the end of the paths must be unique. Existing paths stay in **Legacy folder list (migration)** until you select them in the numbered fields and clear that legacy list.
 
-4. Restart VLC if it was already open. Then open an episode from Luciole as usual. VLC now loads the tracking interface on normal launches; no terminal command is needed. A notification is shown only if VLC records a filename for that configured folder.
+3. Restart VLC if it was already open. Then open an episode from Luciole as usual. VLC loads the tracking interface on normal launches; no terminal command is needed. A notification is shown only if VLC records a filename for that configured folder.
 
 ## Files and state
 
@@ -41,7 +33,7 @@ Media Watcher records the filename of each video when VLC starts playing it. Whe
 | `~/.config/noctalia-media-watcher/media-watcher.conf` | Noctalia service, from plugin folder settings | JSON object with the configured folder paths |
 | `~/.config/noctalia-media-watcher/media-watcher-state.json` | VLC Lua interface | JSON object keyed by full folder path; each value contains `last_chapter` |
 
-The Noctalia source repository is indexed by `catalog.toml`; its `media-watcher/` plugin directory matches the `s74rk1113r/media-watcher` plugin ID. Noctalia handles source discovery, plugin activation, and updates. A path source reads this checkout without Git operations; a Git source fetches the repository. `install.sh` does not copy a second local Noctalia plugin.
+The Noctalia source repository is indexed by `catalog.toml`; its `media-watcher/` plugin directory matches the `s74rk1113r/media-watcher` plugin ID. Noctalia handles source discovery, plugin activation, and updates. A path source reads this checkout without Git operations; a Git source fetches the repository. When the service starts, it stages a small, version-matched helper bundle under `XDG_DATA_HOME/noctalia-media-watcher/plugin-integration` so it remains available while Noctalia removes the plugin source.
 
 Example configuration:
 
@@ -75,11 +67,12 @@ The Noctalia service synchronizes the ten native plugin folder settings to `medi
 - Two configured paths cannot end in the same folder name: Luciole's title does not provide the full path needed to distinguish them.
 - Hyprland `openwindow` detects new Luciole windows; `windowtitlev2` detects title-changing navigation. Activating a view that keeps the same title in an existing window may not produce an event or notification.
 - Installation enables the VLC Lua interface in the user's VLC configuration. If VLC already has a different Lua interface selected, installation stops without replacing that preference.
+- Removing an enabled plugin removes its Media Watcher VLC integration and helper bundle. The **Remove configuration and history when uninstalling** setting is off by default; turn it on in the plugin settings to also clear its folder settings, shared files, and episode history. Disabling the plugin and removing it later cannot run the cleanup hook, so use the repository's `./uninstall.sh` (or `./uninstall.sh --remove-data`) as the retry path in that case.
 - VLC 3.0.24 and Noctalia 5.8.0 are the versions checked during development. Actual episode playback and live Noctalia notification behavior still need a user-session smoke test.
 
 ## Uninstall
 
-By default, the uninstaller removes the VLC integration while preserving the shared folder configuration, episode history, and Noctalia folder settings. To also clear this plugin's saved folder settings and episode data, run:
+The plugin-removal setting above is the one-click cleanup path. For a disabled plugin, a failed cleanup, or manual maintenance, use the repository's uninstaller. By default, it removes the VLC integration while preserving the shared folder configuration, episode history, and Noctalia folder settings. To also clear this plugin's saved folder settings and episode data, run:
 
 ```sh
 ./uninstall.sh --remove-data

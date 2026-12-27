@@ -3,6 +3,10 @@
     "lastWatchedEpisode": "Último episodio visto"
   },
   "settings": {
+    "remove_data_on_uninstall": {
+      "label": "Eliminar configuración e historial al desinstalar",
+      "description": "También borra los ajustes de carpetas de Media Watcher, la configuración compartida y el historial de episodios al eliminar el plugin activado. Está desactivado de forma predeterminada."
+    },
     "folders": {
       "label": "Lista de carpetas anterior (migración)",
       "description": "Las rutas configuradas anteriormente se conservan aquí. Selecciónalas en los campos numerados y luego borra esta lista antigua."

@@ -8,6 +8,13 @@ description = "Shows the last recorded episode when opening a configured series 
 tags = ["media", "notifications"]
 
 [[setting]]
+key = "remove_data_on_uninstall"
+type = "bool"
+label_key = "settings.remove_data_on_uninstall.label"
+description_key = "settings.remove_data_on_uninstall.description"
+default = false
+
+[[setting]]
 key = "folders"
 type = "string_list"
 label_key = "settings.folders.label"

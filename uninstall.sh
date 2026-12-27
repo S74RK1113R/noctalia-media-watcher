@@ -57,12 +57,12 @@ reset_noctalia_settings() {
     fi
 
     local setting value
-    for setting in folders folder_{1..10}; do
-        if [[ "$setting" == "folders" ]]; then
-            value='[]'
-        else
-            value='""'
-        fi
+    for setting in folders folder_{1..10} remove_data_on_uninstall; do
+        case "$setting" in
+            folders) value='[]' ;;
+            remove_data_on_uninstall) value='false' ;;
+            *) value='""' ;;
+        esac
         if ! noctalia msg config-set "plugin_settings.\"s74rk1113r/media-watcher\".$setting" "$value" >/dev/null; then
             printf 'Could not clear Noctalia setting %s; shared configuration and history were retained.\n' "$setting" >&2
             return 1

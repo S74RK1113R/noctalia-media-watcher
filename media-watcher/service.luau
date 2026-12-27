@@ -18,6 +18,34 @@ local function log_error(message)
     noctalia.log("Media Watcher: " .. message)
 end
 
+local function data_home()
+    local directory = noctalia.getenv("XDG_DATA_HOME")
+    if directory == nil or directory == "" then
+        directory = noctalia.expandPath("~/.local/share")
+    end
+    return directory
+end
+
+local function install_vlc_integration()
+    local pluginDirectory = noctalia.pluginDir()
+    if type(pluginDirectory) ~= "string" or pluginDirectory == "" then
+        log_error("could not locate the plugin directory; VLC integration was not installed")
+        return
+    end
+
+    local launched = noctalia.runAsync(
+        { "bash", pluginDirectory .. "/plugin_lifecycle.sh", "install" },
+        function(result)
+            if result.exitCode ~= 0 then
+                log_error("could not install the VLC integration: " .. tostring(result.stderr))
+            end
+        end
+    )
+    if not launched then
+        log_error("could not start the VLC integration installer")
+    end
+end
+
 local function configured_folders()
     local folders = {}
     local seen = {}
@@ -267,6 +295,7 @@ local function handle_event(event, data)
     end
 end
 
+install_vlc_integration()
 load_configuration(false)
 
 if noctalia.compositor.name() ~= "hyprland" then
@@ -284,4 +313,21 @@ refresh_clients()
 
 function onConfigChanged()
     load_configuration(true)
+end
+
+function onExit(_signal, reason)
+    if reason ~= "uninstall" then
+        return
+    end
+
+    local helper = data_home() .. "/noctalia-media-watcher/plugin-integration/plugin_lifecycle.sh"
+    local command = { "bash", helper, "uninstall" }
+    if noctalia.getConfig("remove_data_on_uninstall") == true then
+        table.insert(command, "--remove-data")
+    end
+
+    local launched = noctalia.runAsync(command)
+    if not launched then
+        log_error("could not start plugin-removal cleanup; run the installed plugin-integration/plugin_lifecycle.sh uninstall helper manually")
+    end
 end

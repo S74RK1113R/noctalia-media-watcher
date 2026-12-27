@@ -3,6 +3,10 @@
     "lastWatchedEpisode": "Last watched episode"
   },
   "settings": {
+    "remove_data_on_uninstall": {
+      "label": "Remove configuration and history when uninstalling",
+      "description": "Also clear Media Watcher folder settings, shared configuration, and episode history when removing the enabled plugin. Off by default."
+    },
     "folders": {
       "label": "Legacy folder list (migration)",
       "description": "Previously configured paths are preserved here. Choose them in the numbered folder fields, then clear this legacy list."

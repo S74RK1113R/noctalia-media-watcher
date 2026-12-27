@@ -10,6 +10,7 @@ local config = {
     folders = legacyFolders,
     folder_1 = "/home/test/Series/Drama",
     folder_2 = "/home/test/Series/Comedy",
+    remove_data_on_uninstall = false,
 }
 local persistedConfig = { schema_version = 2, folders = legacyFolders }
 local history = {
@@ -26,10 +27,17 @@ local subscriber = nil
 local clients = {}
 local writeFails = false
 local renameFails = false
+local lifecycleCalls = {}
 
 noctalia = {
     getenv = function() return nil end,
-    expandPath = function() return "/home/test/.config" end,
+    expandPath = function(path)
+        if path == "~/.local/share" then
+            return "/home/test/.local/share"
+        end
+        return "/home/test/.config"
+    end,
+    pluginDir = function() return "/home/test/noctalia/plugins/media-watcher" end,
     getConfig = function(key)
         return config[key]
     end,
@@ -89,7 +97,14 @@ noctalia = {
     log = function(message)
         table.insert(logs, message)
     end,
-    runAsync = function(_, callback)
+    runAsync = function(command, callback)
+        if type(command) == "table" and command[2] and command[2]:match("plugin_lifecycle%.sh$") then
+            table.insert(lifecycleCalls, command)
+            if callback then
+                callback({ exitCode = 0, stdout = "", stderr = "" })
+            end
+            return true
+        end
         callback({ exitCode = 0, stdout = "CLIENTS", stderr = "" })
         return true
     end,
@@ -103,11 +118,25 @@ noctalia = {
 }
 
 dofile("media-watcher/service.luau")
+assert(#lifecycleCalls == 1, "enabling the service installs its VLC integration")
+assert(lifecycleCalls[1][1] == "bash", "plugin lifecycle helper is launched without shell interpolation")
+assert(lifecycleCalls[1][2] == "/home/test/noctalia/plugins/media-watcher/plugin_lifecycle.sh", "activation uses the plugin source helper")
+assert(lifecycleCalls[1][3] == "install", "activation installs the managed VLC integration")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"] == "CONFIG", "service writes the shared folder configuration")
 assert(#persistedConfig.folders == 2, "native folder settings and legacy entries are deduplicated")
 assert(persistedConfig.folders[1] == "/home/test/Series/Drama", "folder settings are normalized before export")
 assert(files["/home/test/.config/noctalia-media-watcher/media-watcher-state.json"] == "STATE", "folder settings do not modify playback history")
 assert(type(subscriber) == "function", "Hyprland event callback is registered")
+
+onExit(0, "disable")
+assert(#lifecycleCalls == 1, "disabling the plugin does not uninstall its integration")
+config.remove_data_on_uninstall = true
+onExit(0, "uninstall")
+assert(#lifecycleCalls == 2, "uninstall launches the persistent cleanup helper")
+assert(lifecycleCalls[2][1] == "bash", "uninstall helper is launched without shell interpolation")
+assert(lifecycleCalls[2][2] == "/home/test/.local/share/noctalia-media-watcher/plugin-integration/plugin_lifecycle.sh", "uninstall uses the helper stored outside the source")
+assert(lifecycleCalls[2][3] == "uninstall", "uninstall invokes cleanup mode")
+assert(lifecycleCalls[2][4] == "--remove-data", "the opt-in setting is forwarded to cleanup")
 
 subscriber("openwindow", "0x1,1,Luciole,Drama - Luciole")
 assert(#notifications == 1, "opening a configured Luciole folder notifies when history exists")

@@ -8,7 +8,7 @@ scratch="$(mktemp -d "$scratch_parent/media-watcher-tests.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 
 cd "$repo_root"
-bash -n install.sh uninstall.sh vlc-launch-config.sh tests/install_test.sh
+bash -n install.sh uninstall.sh vlc-launch-config.sh media-watcher/plugin_lifecycle.sh tests/install_test.sh tests/plugin_lifecycle_test.sh
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua
@@ -34,6 +34,9 @@ assert plugin["version"] == manifest["version"]
 assert plugin["plugin_api"] == manifest["plugin_api"]
 assert manifest["plugin_api"] == 54
 assert manifest["service"][0]["entry"] == "service.luau"
+remove_data_setting = next(setting for setting in manifest["setting"] if setting["key"] == "remove_data_on_uninstall")
+assert remove_data_setting["type"] == "bool"
+assert remove_data_setting["default"] is False
 folder_settings = [setting for setting in manifest["setting"] if setting["key"].startswith("folder_")]
 expected_folder_keys = {f"folder_{index}" for index in range(1, 11)}
 assert {setting["key"] for setting in folder_settings} == expected_folder_keys
@@ -48,6 +51,8 @@ for setting in folder_settings:
             assert translation, f"empty {locale} translation: {translation_key}"
 for locale, translations in translations_by_locale.items():
     assert translations["notifications"]["lastWatchedEpisode"], f"missing {locale} notification title"
+    assert translations["settings"]["remove_data_on_uninstall"]["label"], f"missing {locale} uninstall setting label"
+    assert translations["settings"]["remove_data_on_uninstall"]["description"], f"missing {locale} uninstall setting description"
 assert not any(kind in manifest for kind in ("panel", "widget", "shortcut"))
 assert __import__("os").path.isdir("media-watcher")
 print("Noctalia source catalog and manifest checks passed")
@@ -56,6 +61,7 @@ PY
 mkdir -p "$scratch/interface/config"
 XDG_CONFIG_HOME="$scratch/interface/config" lua tests/vlc_interface_test.lua
 MEDIA_WATCHER_TEST_ROOT="$scratch/install" bash tests/install_test.sh
+MEDIA_WATCHER_TEST_ROOT="$scratch/plugin-lifecycle" bash tests/plugin_lifecycle_test.sh
 MEDIA_WATCHER_TEST_ROOT="$scratch/smoke" bash tests/vlc_smoke_test.sh
 
 printf 'all available checks passed\n'

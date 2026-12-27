@@ -126,8 +126,9 @@ PATH="$purge_bin:$PATH" NOCTALIA_CALL_LOG="$purge_log" \
 test ! -e "$purge_config_file"
 test ! -e "$purge_state_file"
 test ! -e "$purge_config_home/noctalia-media-watcher"
-test "$(wc -l < "$purge_log")" -eq 11
+test "$(wc -l < "$purge_log")" -eq 12
 grep -Fqx $'plugin_settings."s74rk1113r/media-watcher".folders\t[]' "$purge_log"
+grep -Fqx $'plugin_settings."s74rk1113r/media-watcher".remove_data_on_uninstall\tfalse' "$purge_log"
 for index in {1..10}; do
     grep -Fqx $'plugin_settings."s74rk1113r/media-watcher".folder_'"$index"$'\t""' "$purge_log"
 done
