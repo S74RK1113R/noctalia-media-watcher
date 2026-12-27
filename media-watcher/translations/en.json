@@ -1,4 +1,7 @@
 {
+  "notifications": {
+    "lastWatchedEpisode": "Last watched episode"
+  },
   "settings": {
     "folders": {
       "label": "Legacy folder list (migration)",

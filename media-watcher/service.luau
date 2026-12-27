@@ -151,7 +151,7 @@ local function notify_for_title(title)
 
     local chapter = logic.last_chapter(state, folder)
     if chapter ~= nil then
-        noctalia.notify("Last watched episode", chapter)
+        noctalia.notify(noctalia.tr("notifications.lastWatchedEpisode"), chapter)
     end
 end
 

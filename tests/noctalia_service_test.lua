@@ -21,6 +21,7 @@ local files = {
 }
 local notifications = {}
 local logs = {}
+local locale = "en"
 local subscriber = nil
 local clients = {}
 local writeFails = false
@@ -78,6 +79,13 @@ noctalia = {
     notify = function(title, body)
         table.insert(notifications, { title = title, body = body })
     end,
+    tr = function(key)
+        local translations = {
+            en = { ["notifications.lastWatchedEpisode"] = "Last watched episode" },
+            es = { ["notifications.lastWatchedEpisode"] = "Último episodio visto" },
+        }
+        return translations[locale][key] or key
+    end,
     log = function(message)
         table.insert(logs, message)
     end,
@@ -103,6 +111,7 @@ assert(type(subscriber) == "function", "Hyprland event callback is registered")
 
 subscriber("openwindow", "0x1,1,Luciole,Drama - Luciole")
 assert(#notifications == 1, "opening a configured Luciole folder notifies when history exists")
+assert(notifications[1].title == "Last watched episode", "English notification title uses the translation key")
 assert(notifications[1].body == "S01E01.mkv", "notification body is the recorded filename")
 
 subscriber("openwindow", "0x2,1,Luciole,Comedy - Luciole")
@@ -119,6 +128,7 @@ subscriber("windowtitlev2", "0x4,Drama - Luciole")
 assert(#notifications == 3, "unknown title-event windows are classified through Hyprland clients")
 
 history["/home/test/Series/Comedy"] = { last_chapter = "S02E01.mkv" }
+locale = "es"
 config.folders = {}
 config.folder_1 = "/home/test/Series/Comedy"
 config.folder_2 = ""
@@ -127,6 +137,7 @@ assert(#persistedConfig.folders == 1, "native folder settings replace cleared le
 assert(persistedConfig.folders[1] == "/home/test/Series/Comedy", "updated native folder setting is exported")
 subscriber("openwindow", "0x5,1,Luciole,Comedy - Luciole")
 assert(#notifications == 4, "the service reloads folders saved by the manager panel")
+assert(notifications[4].title == "Último episodio visto", "Spanish notification title uses the active translation")
 assert(notifications[4].body == "S02E01.mkv", "updated folder settings use the shared history")
 
 local savedConfigContents = files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"]

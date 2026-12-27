@@ -1,0 +1,21 @@
+{
+  "notifications": {
+    "lastWatchedEpisode": "Último episodio visto"
+  },
+  "settings": {
+    "folders": {
+      "label": "Lista de carpetas anterior (migración)",
+      "description": "Las rutas configuradas anteriormente se conservan aquí. Selecciónalas en los campos numerados y luego borra esta lista antigua."
+    },
+    "folder_1": { "label": "Carpeta de la serie 1", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_2": { "label": "Carpeta de la serie 2", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_3": { "label": "Carpeta de la serie 3", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_4": { "label": "Carpeta de la serie 4", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_5": { "label": "Carpeta de la serie 5", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_6": { "label": "Carpeta de la serie 6", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_7": { "label": "Carpeta de la serie 7", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_8": { "label": "Carpeta de la serie 8", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_9": { "label": "Carpeta de la serie 9", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." },
+    "folder_10": { "label": "Carpeta de la serie 10", "description": "Selecciona una carpeta de serie. Los nombres finales de las carpetas deben ser únicos." }
+  }
+}

@@ -33,11 +33,16 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Persist the configured paths to the shared folder configuration without changing episode history.
 - Keep duplicate final-folder-name validation.
 
+### S5 — Spanish localization
+- Add Spanish translations alongside English for the plugin's native folder-setting labels and descriptions.
+- Translate the last-watched-episode notification title using Noctalia's active plugin locale.
+
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
 - T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config and actual VLC synthetic playback verified; user's live Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, `4129e94`, `ea7666c`, `2335ca3`.
 - T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, `4129e94`.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
+- T5 — S5: Add Spanish plugin settings and notification translations; route inline; status: partial (translation keys and notification locale behavior verified; live Noctalia locale rendering remains unverified); Risk: none; commit: pending.
 
 ## Log
 ### L1 — Original request
@@ -164,3 +169,9 @@ VLC's 3.0.24 interface loader executes the Lua file's top-level code; defining `
 
 ### L35 — VLC playback loop work-unit commit
 Committed the top-level loop start, clean VLC shutdown handling, real playback smoke test, and docs as `2335ca3` (`fix(vlc): start the playback tracking loop`). No push was performed.
+
+### L36 — User-requested Spanish localization and source-management controls
+“Perfecto ya funciona ahora vamos a ajustar los idiomas, solamente tenemos ingles agrega español tambien. porque me está saliendo en inglés tanto la notificación como los ajustes en noctalia. Ahora acá [Image 1] falta agregar la opción para que se desinstale y pueda refrescar.”
+
+### L37 — Spanish localization implementation and verification
+Added `translations/es.json` for all native folder-setting labels/descriptions and the notification title; the service now resolves the title with Noctalia's `noctalia.tr` active-locale helper. The service test failed before the implementation and verifies both English and Spanish notification titles afterward. The test runner checks required setting and notification translations in both locale files. `tests/run.sh` and `git diff --check` pass. Live Noctalia locale rendering is unverified.

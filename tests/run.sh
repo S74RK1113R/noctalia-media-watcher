@@ -21,7 +21,9 @@ import tomllib
 with open("media-watcher/plugin.toml", "rb") as file:
     manifest = tomllib.load(file)
 with open("media-watcher/translations/en.json", encoding="utf-8") as file:
-    translations = json.load(file)
+    translations_by_locale = {"en": json.load(file)}
+with open("media-watcher/translations/es.json", encoding="utf-8") as file:
+    translations_by_locale["es"] = json.load(file)
 with open("catalog.toml", "rb") as file:
     catalog = tomllib.load(file)
 plugin = catalog["plugin"][0]
@@ -38,10 +40,14 @@ assert {setting["key"] for setting in folder_settings} == expected_folder_keys
 assert all(setting["type"] == "folder" for setting in folder_settings)
 for setting in folder_settings:
     for translation_key in (setting["label_key"], setting["description_key"]):
-        translation = translations
-        for part in translation_key.split("."):
-            translation = translation.get(part) if isinstance(translation, dict) else None
-        assert isinstance(translation, str), f"missing translation: {translation_key}"
+        for locale, translations in translations_by_locale.items():
+            translation = translations
+            for part in translation_key.split("."):
+                translation = translation.get(part) if isinstance(translation, dict) else None
+            assert isinstance(translation, str), f"missing {locale} translation: {translation_key}"
+            assert translation, f"empty {locale} translation: {translation_key}"
+for locale, translations in translations_by_locale.items():
+    assert translations["notifications"]["lastWatchedEpisode"], f"missing {locale} notification title"
 assert not any(kind in manifest for kind in ("panel", "widget", "shortcut"))
 assert __import__("os").path.isdir("media-watcher")
 print("Noctalia source catalog and manifest checks passed")
