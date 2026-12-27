@@ -22,7 +22,7 @@ Acceptance: plugin and catalog metadata agree on version `0.1.2`; both user-faci
 Checks: metadata consistency assertions in `tests/run.sh`, documentation structural readback, and full `tests/run.sh`.
 
 ## Tasks
-- T1 — S2 — inline — complete — commits `b645b1f` and follow-up fix, playback recorder and single-file script-directory regression coverage.
+- T1 — S2 — inline — complete — commits `b645b1f` and `09a2387`, playback recorder and single-file script-directory regression coverage.
 - T2 — S1-S2 — inline — complete — commit `5208ee1`, detected-player install/uninstall and lifecycle staging. Risk: item 5 (installer and environment changes).
 - T3 — S3 — inline — complete — commit `432c26b`, metadata and documentation updated; release consistency checks pass.
 
@@ -57,4 +57,7 @@ The independent verifier's targeted Haruna install/uninstall preservation probe 
 Work-unit commits: T1 `b645b1f`, T2 `5208ee1`, T3 `432c26b`. RDD was explicitly globally disabled, so no native review was started. Full `./tests/run.sh` passed after final source and metadata changes; `git diff --check` passed.
 
 ### L10 — Haruna playback issue reproduced
-The underlying failure reproduced locally: MPV logged `attempt to concatenate local 'scriptDirectory' (a nil value)`. `mp.get_script_directory()` returns nil for a single-file script, which is exactly how the installer places `media_watcher.lua`. Added a fallback to the managed `$XDG_CONFIG_HOME/mpv/scripts` directory. The focused regression was RED before the fallback and GREEN after. Real MPV and Haruna 1.9.1 each recorded `Episode 01.mkv` in isolated XDG state after playback; Haruna's custom startup command and `file-loaded` event were confirmed. The user's live config was not modified.
+The underlying failure reproduced locally: MPV logged `attempt to concatenate local 'scriptDirectory' (a nil value)`. `mp.get_script_directory()` returns nil for a single-file script, which is exactly how the installer places `media_watcher.lua`. Added a fallback to the managed `$XDG_CONFIG_HOME/mpv/scripts` directory in commit `09a2387` on the feature branch. The focused regression was RED before the fallback and GREEN after. Real MPV and Haruna 1.9.1 each recorded `Episode 01.mkv` in isolated XDG state after playback; Haruna's custom startup command and `file-loaded` event were confirmed. The user's live config was not modified.
+
+### L11 — Branch recovery
+The fix was cherry-picked onto `feat/0.1.2-haruna-mpv-integration`; the complete suite passed there. The local `main` branch still contains the original accidental local commit `13cdc9c`; resetting it to `origin/main` was explicitly authorized but the shell runtime rejected that command. No bypass was attempted and no push occurred.
