@@ -95,4 +95,4 @@ Run the local test suite with:
 tests/run.sh
 ```
 
-The suite uses isolated XDG directories for install/uninstall checks, verifies VLC launch-setting preservation and restoration, checks native folder-setting synchronization and migration, and, when VLC is installed, verifies that VLC can discover and load the Lua interface without playing user media.
+The suite uses isolated XDG directories for install/uninstall checks, verifies VLC launch-setting preservation and restoration, and checks native folder-setting synchronization and migration. When VLC is installed it checks interface discovery; when FFmpeg is also installed it plays a generated audio fixture through VLC's persisted normal-launch settings and verifies the recorded JSON state.

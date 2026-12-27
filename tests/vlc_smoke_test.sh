@@ -33,4 +33,46 @@ if grep -Fq 'lua interface error:' "$log_file"; then
     exit 1
 fi
 
+if command -v ffmpeg >/dev/null 2>&1; then
+    series_directory="$test_root/media/Series"
+    audio_file="$series_directory/Episode 01.wav"
+    state_file="$XDG_CONFIG_HOME/noctalia-media-watcher/media-watcher-state.json"
+    mkdir -p "$series_directory"
+    ffmpeg -hide_banner -loglevel error \
+        -f lavfi -i 'sine=frequency=880:duration=5' \
+        -c:a pcm_s16le -y "$audio_file"
+    python3 - "$XDG_CONFIG_HOME/noctalia-media-watcher/media-watcher.conf" "$series_directory" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], "w", encoding="utf-8") as file:
+    json.dump({"folders": [sys.argv[2]]}, file)
+PY
+    printf '{}\n' > "$state_file"
+
+    set +e
+    timeout 8s vlc -I dummy --no-one-instance --no-video --aout=dummy --play-and-exit -vv "$audio_file" >"$log_file" 2>&1
+    status=$?
+    set -e
+    if [[ "$status" -ne 0 && "$status" -ne 124 ]]; then
+        tail -30 "$log_file" >&2
+        exit "$status"
+    fi
+    if ! grep -Fq 'Media Watcher: recorded Episode 01.wav' "$log_file"; then
+        printf 'VLC did not record media through its persisted normal-launch interface settings.\n' >&2
+        tail -30 "$log_file" >&2
+        exit 1
+    fi
+    python3 - "$state_file" "$series_directory" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    state = json.load(file)
+assert state == {sys.argv[2]: {"last_chapter": "Episode 01.wav"}}, state
+PY
+else
+    printf 'VLC playback smoke test skipped (ffmpeg is not installed).\n'
+fi
+
 printf 'VLC Lua interface smoke test passed\n'

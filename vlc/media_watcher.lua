@@ -136,6 +136,14 @@ function main()
             lastUri = nil
         end
 
-        vlc.misc.mwait(vlc.misc.mdate() + 500000)
+        local waitSucceeded, waitError = pcall(vlc.misc.mwait, vlc.misc.mdate() + 500000)
+        if not waitSucceeded then
+            if not tostring(waitError):find("Interrupted", 1, true) then
+                log_error("playback polling stopped: " .. tostring(waitError))
+            end
+            return
+        end
     end
 end
+
+main()

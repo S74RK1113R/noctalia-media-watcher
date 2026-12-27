@@ -65,15 +65,14 @@ vlc = {
         end,
         mwait = function()
             waits = waits + 1
-            error("test stopped after one playback poll")
+            error("Interrupted")
         end,
     },
 }
 config = { homedir = function() return "/home/user" end }
 
-dofile("vlc/media_watcher.lua")
-local ok, runError = pcall(main)
-assert(not ok and runError:find("test stopped after one playback poll", 1, true), "interface loop reached its test stop")
+local ok = pcall(dofile, "vlc/media_watcher.lua")
+assert(ok, "loading and shutting down the interface completes cleanly")
 assert(encodedState == "state written", "playback start writes state")
 assert(decodedState["/home/user/Series"].last_chapter == "Episode 01.mkv", "exact filename is saved under the configured path")
 
