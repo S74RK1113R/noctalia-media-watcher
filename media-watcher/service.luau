@@ -13,6 +13,7 @@ local foldersByName = {}
 local knownWindows = {}
 local pendingTitles = {}
 local lookupsInFlight = {}
+local activeWindowIsLuciole = nil
 
 local function log_error(message)
     noctalia.log("Media Watcher: " .. message)
@@ -285,10 +286,22 @@ local function handle_event(event, data)
             pendingTitles[changed.address] = changed.title
             resolve_unknown_window(changed.address)
         end
+    elseif event == "activewindow" then
+        local active = logic.parse_activewindow(data)
+        if active == nil then
+            return
+        end
+
+        local isLuciole = logic.is_luciole_class(active.class)
+        if isLuciole and activeWindowIsLuciole == false then
+            notify_for_title(active.title)
+        end
+        activeWindowIsLuciole = isLuciole
     elseif event == "reset" then
         knownWindows = {}
         pendingTitles = {}
         lookupsInFlight = {}
+        activeWindowIsLuciole = nil
         refresh_clients()
     elseif event == "error" then
         log_error(tostring(data))

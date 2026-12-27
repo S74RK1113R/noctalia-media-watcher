@@ -169,6 +169,16 @@ assert(#notifications == 4, "the service reloads folders saved by the manager pa
 assert(notifications[4].title == "Último episodio visto", "Spanish notification title uses the active translation")
 assert(notifications[4].body == "S02E01.mkv", "updated folder settings use the shared history")
 
+subscriber("activewindow", "vlc,S01E01.mkv")
+subscriber("activewindow", "Luciole,Comedy - Luciole")
+assert(#notifications == 5, "focusing Luciole after another application notifies the last watched episode")
+assert(notifications[5].body == "S02E01.mkv", "focus notification uses the configured folder history")
+subscriber("activewindow", "Luciole,Comedy - Luciole")
+assert(#notifications == 5, "repeated activewindow events for Luciole do not duplicate the notification")
+subscriber("activewindow", "vlc,S01E01.mkv")
+subscriber("activewindow", "Luciole,Comedy - Luciole")
+assert(#notifications == 6, "returning to Luciole after VLC closes notifies again")
+
 local savedConfigContents = files["/home/test/.config/noctalia-media-watcher/media-watcher.conf"]
 config.folder_1 = "/mnt/archive/Drama"
 config.folder_2 = "/mnt/other/Drama"

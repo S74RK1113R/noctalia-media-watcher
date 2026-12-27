@@ -44,6 +44,10 @@ equal(title.title, "Comedy - Luciole", "windowtitlev2 title")
 equal(logic.folder_for_title(title.title, folders), "/home/user/Series/Comedy", "title maps to configured path")
 falsy(logic.folder_for_title("Other - Luciole", folders), "unconfigured title is ignored")
 
+local active = logic.parse_activewindow("Luciole,Drama - Luciole,Episode 01")
+equal(active.class, "Luciole", "activewindow class")
+equal(active.title, "Drama - Luciole,Episode 01", "activewindow title keeps commas")
+
 truthy(logic.is_luciole_class("luciole"), "Luciole class is recognized")
 falsy(logic.is_luciole_class("firefox"), "unrelated class is ignored")
 equal(logic.last_chapter({ ["/home/user/Series/Drama"] = { last_chapter = "Episode 01.mkv" } }, "/home/user/Series/Drama"), "Episode 01.mkv", "recorded chapter is returned")

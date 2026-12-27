@@ -83,6 +83,17 @@ function M.parse_windowtitlev2(data)
     return { address = address, title = title }
 end
 
+function M.parse_activewindow(data)
+    if type(data) ~= "string" then
+        return nil
+    end
+    local class, title = data:match("^([^,]+),(.*)$")
+    if not class then
+        return nil
+    end
+    return { class = class, title = title }
+end
+
 function M.is_luciole_class(class)
     return type(class) == "string" and class:lower():find("luciole", 1, true) ~= nil
 end
