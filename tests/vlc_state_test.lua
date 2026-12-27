@@ -54,6 +54,27 @@ equal(folder, "/home/user/Series A", "history is keyed by the configured full pa
 equal(chapter, "Episode #01.mkv", "chapter is the exact decoded filename")
 equal(history[folder].last_chapter, chapter, "chapter is stored in state")
 
+local mpvHistory, mpvFolder, mpvChapter = state.record_path({}, "/home/user/Series A/Episode #02.mkv", {
+    "/home/user/Series A",
+    "/home/user/Another Series",
+})
+truthy(mpvHistory, "configured MPV media creates history")
+equal(mpvFolder, "/home/user/Series A", "MPV history is keyed by the configured full path")
+equal(mpvChapter, "Episode #02.mkv", "MPV chapter is the exact local filename")
+equal(mpvHistory[mpvFolder].last_chapter, mpvChapter, "MPV chapter is stored in shared state")
+
+local remoteMpvHistory, remoteMpvError = state.record_path({}, "https://example.test/Episode.mkv", {
+    "/home/user/Series A",
+})
+falsy(remoteMpvHistory, "remote MPV media does not create history")
+truthy(remoteMpvError, "remote MPV media rejection is explained")
+
+local outsideMpvHistory, outsideMpvError = state.record_path({}, "/home/user/Series AB/Episode.mkv", {
+    "/home/user/Series A",
+})
+falsy(outsideMpvHistory, "outside MPV media does not update a configured series")
+truthy(outsideMpvError, "outside MPV media rejection is explained")
+
 local nestedHistory, nestedFolder = state.record_uri({}, "file:///home/user/Series/Subseries/Episode.mkv", {
     "/home/user/Series",
     "/home/user/Series/Subseries",

@@ -105,7 +105,7 @@ function M.normalize_folders(folders)
     return normalized
 end
 
-function M.record_uri(history, uri, folders)
+function M.record_path(history, mediaPath, folders)
     if type(history) ~= "table" then
         return nil, "state must be a table"
     end
@@ -114,14 +114,14 @@ function M.record_uri(history, uri, folders)
         return nil, foldersError
     end
 
-    local mediaPath, uriError = M.uri_to_path(uri)
-    if not mediaPath then
-        return nil, uriError
+    local normalizedMediaPath = normalize_path(mediaPath)
+    if not normalizedMediaPath then
+        return nil, "media path must be absolute"
     end
 
     local matchedFolder = nil
     for _, folderPath in ipairs(normalizedFolders) do
-        if M.is_within_folder(mediaPath, folderPath) then
+        if M.is_within_folder(normalizedMediaPath, folderPath) then
             if matchedFolder == nil or #folderPath > #matchedFolder then
                 matchedFolder = folderPath
             end
@@ -131,13 +131,24 @@ function M.record_uri(history, uri, folders)
         return nil, "media file is outside configured series folders"
     end
 
-    local filename = mediaPath:match("([^/]+)$")
+    local filename = normalizedMediaPath:match("([^/]+)$")
     if not filename or filename == "" then
-        return nil, "media URI does not identify a file"
+        return nil, "media path does not identify a file"
     end
 
     history[matchedFolder] = { last_chapter = filename }
     return history, matchedFolder, filename
+end
+
+function M.record_uri(history, uri, folders)
+    if type(history) ~= "table" then
+        return nil, "state must be a table"
+    end
+    local mediaPath, uriError = M.uri_to_path(uri)
+    if not mediaPath then
+        return nil, uriError
+    end
+    return M.record_path(history, mediaPath, folders)
 end
 
 return M
