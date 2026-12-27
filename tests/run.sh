@@ -8,6 +8,7 @@ scratch="$(mktemp -d "$scratch_parent/media-watcher-tests.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 
 cd "$repo_root"
+bash -n install.sh uninstall.sh vlc-launch-config.sh tests/install_test.sh
 lua tests/media_watcher_logic_test.lua
 lua tests/vlc_state_test.lua
 lua tests/noctalia_service_test.lua

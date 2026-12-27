@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 
@@ -14,6 +15,7 @@ done
 vlc_interface_directory="$data_home/vlc/lua/intf"
 vlc_module_directory="$vlc_interface_directory/modules"
 vlc_marker="$vlc_interface_directory/.media-watcher-managed"
+config_directory="$config_home/noctalia-media-watcher"
 
 verify_shared_marker() {
     local directory="$1"
@@ -47,9 +49,18 @@ if [[ -L "$vlc_module_directory" ]]; then
     printf 'Refusing to remove files through a symlinked VLC modules directory: %s\n' "$vlc_module_directory" >&2
     exit 1
 fi
+if [[ -L "$config_directory/.vlc-launch-settings" ]]; then
+    printf 'Refusing to follow a symlinked VLC launch-settings marker.\n' >&2
+    exit 1
+fi
 verify_shared_marker \
     "$vlc_interface_directory" "$vlc_marker" "VLC interface" \
     "$vlc_interface_directory/media_watcher.lua" "$vlc_module_directory/media_watcher_state.lua"
+
+if ! "$repo_root/vlc-launch-config.sh" disable "$config_home" "$config_directory"; then
+    printf 'VLC launch preferences could not be safely restored; the settings marker was retained.\n' >&2
+    exit 1
+fi
 
 if [[ -f "$vlc_marker" ]]; then
     rm -f \
@@ -60,5 +71,5 @@ if [[ -f "$vlc_marker" ]]; then
     rmdir "$vlc_interface_directory" 2>/dev/null || true
 fi
 
-printf 'Removed the VLC Lua interface. Shared configuration and episode history were preserved.\n'
+printf 'Removed the VLC Lua interface and restored installer-owned launch settings where unchanged. Shared configuration and episode history were preserved.\n'
 printf 'Manage the Noctalia plugin from Settings → Plugins; uninstalling VLC integration does not remove it.\n'

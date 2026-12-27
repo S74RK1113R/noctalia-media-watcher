@@ -14,6 +14,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 
 ### S2 — VLC playback state
 - Record a chapter only when VLC playback starts.
+- Load the tracking interface for normal VLC launches, including videos opened from Luciole, without requiring terminal commands to launch episodes.
 - Store the exact filename, including extension, under its configured full folder path in `~/.config/noctalia-media-watcher/media-watcher-state.json`.
 - Do not update a series from media outside that configured folder's path boundary.
 - Keep the user-managed configuration separate from mutable state.
@@ -22,6 +23,7 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 - Package the Noctalia plugin so it can be added from Noctalia Settings → Plugins as a private Git source and enabled in the plugin list.
 - Keep installation of the VLC Lua integration separate from Noctalia's plugin-source management.
 - Provide `uninstall.sh` that removes only this project's installed VLC files, does not remove media, preserves configuration/history, and does not remove a plugin managed by Noctalia's source manager.
+- Have installation enable the tracking interface for normal VLC launches without overwriting unrelated VLC preferences; uninstall restores only settings this installer added, while preserving subsequent user edits.
 - Document setup, compatibility assumptions, operation, and uninstall behavior for both Noctalia's source manager and VLC.
 
 ### S4 — Folder picker interface
@@ -33,8 +35,8 @@ Branch: `feat/media-watcher-implementation`; delivery: `ask-on-risk`; test runne
 
 ## Tasks
 - T1 — S1: Implement Noctalia plugin configuration, Luciole/Hyprland detection, and notifications; route inline; status: partial (live desktop behavior not exercised); Risk: none; commit: `c1e50ac`.
-- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (real media playback not exercised); Risk: none; commit: `5071029`.
-- T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (live Noctalia source activation remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commit: `61b6964`.
+- T2 — S2: Implement VLC Lua playback tracking and shared JSON state; route inline; status: partial (normal-launch config verified in isolation; actual Luciole-to-VLC playback remains untested); Risk: item 5 (installer changes VLC user configuration); commits: `5071029`, pending.
+- T3 — S3: Add Noctalia source-catalog packaging, separate VLC install/uninstall, documentation, and regression tests; route inline; status: complete locally (reversible normal-launch config verified in isolation; live desktop behavior remains untested); Risk: item 3 (plugin ID/configuration contract changes) and item 5 (installer/uninstaller modify local application files); commits: `61b6964`, pending.
 - T4 — S4: Provide ten native folder settings in the plugin settings page and sync them to the shared config; route inline; status: partial (ten fields, migration, duplicate validation, and history preservation verified; live Noctalia settings behavior remains unverified); Risk: item 3 (plugin settings/configuration contract changes) and item 5 (configuration file writes); commits: `2a12127`, `f50ea15`, `1a8dcd0`, `0a221d8`.
 
 ## Log
@@ -129,3 +131,15 @@ Added ten native `folder` plugin settings and retained the old list as an advanc
 
 ### L28 — Native settings work-unit commit
 Committed the ten native folder settings, service synchronization and migration behavior, documentation, and regression tests as `0a221d8` (`feat(noctalia): add native folder picker settings`).
+
+### L29 — User-approved normal VLC launch support
+“Y no quiero usar la terminal para abrir los capítulos.”
+
+“A poder ser si, que tienes pensado hacer antes de que hagas código ??”
+
+“Vale adelante hazlo”
+
+Enable the VLC tracking interface for ordinary VLC launches and episodes opened from Luciole. Preserve unrelated VLC preferences, and make uninstall reverse only installer-owned settings without erasing later user edits.
+
+### L30 — Normal VLC launch implementation and verification
+`install.sh` now enables VLC's Lua extra interface and selects `media_watcher` in the XDG VLC config, preserving other extra interfaces and unrelated lines. A managed marker records original and installed values so `uninstall.sh` restores only settings still matching the installer-owned values; edits made later by the user are preserved. Installation refuses a different active Lua interface and duplicate active options. An independent verifier found and we fixed handling for an existing empty `lua-intf=` setting; the focused regression test now proves install and uninstall restore that case. Independent blocker recheck passed, parent `tests/run.sh` and `git diff --check` passed. Receipt-driven development is globally off. Actual opening of a Luciole episode in the live desktop remains unverified; after installing this update, VLC must be restarted once.

@@ -45,12 +45,20 @@ if [[ -d "$config_file" || -d "$state_file" ]]; then
     printf 'A configuration path is a directory; installation stopped without replacing it.\n' >&2
     exit 1
 fi
+if [[ -L "$config_directory/.vlc-launch-settings" ]]; then
+    printf 'Refusing to replace a symlinked VLC launch-settings marker.\n' >&2
+    exit 1
+fi
 if { [[ -L "$config_file" && ! -e "$config_file" ]] || [[ -L "$state_file" && ! -e "$state_file" ]]; }; then
     printf 'A configuration path is a broken symlink; installation stopped without replacing it.\n' >&2
     exit 1
 fi
 
 install -d "$vlc_module_directory" "$config_directory"
+if ! "$repo_root/vlc-launch-config.sh" enable "$config_home" "$config_directory"; then
+    printf 'Could not enable the Media Watcher VLC interface for normal launches.\n' >&2
+    exit 1
+fi
 printf 'media-watcher 0.1.0\n' > "$vlc_marker"
 install -m 0644 "$repo_root/vlc/media_watcher.lua" "$vlc_interface_directory/media_watcher.lua"
 install -m 0644 "$repo_root/vlc/media_watcher_state.lua" "$vlc_module_directory/media_watcher_state.lua"
@@ -66,6 +74,6 @@ if [[ ! -f "$config_file" || ! -f "$state_file" ]]; then
     exit 1
 fi
 
-printf 'Installed the VLC Lua interface and initialized shared configuration files.\n'
+printf 'Installed the VLC Lua interface and enabled it for normal VLC launches.\n'
 printf 'Add this checkout as a Path source (or its repository as a Git source) in Noctalia Settings → Plugins, then enable s74rk1113r/media-watcher.\n'
-printf 'Launch VLC with the Lua interface enabled: vlc --extraintf luaintf --lua-intf media_watcher\n'
+printf 'Restart VLC before opening episodes so the tracking interface is loaded.\n'
